@@ -4,6 +4,12 @@ import { Icon } from './Icon';
 import { BotonDeseado } from './BotonDeseado';
 import { formatearPrecio } from '../utils/libros';
 
+const POCO_STOCK = 3;
+
+const textoStock = (stock) => (stock === 1 ? 'Queda 1 disponible' : `Quedan ${stock} disponibles`);
+
+const claseStock = (stock) => (stock === 1 ? 'card-stock-ultimo' : stock <= POCO_STOCK ? 'card-stock-poco' : '');
+
 const formatearAutores = (texto = '') => {
 	const lista = texto.split(',').map((a) => a.trim()).filter(Boolean);
 	if (lista.length <= 1) return lista[0] ?? '';
@@ -16,6 +22,7 @@ export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 	const disponible = libro.disponible !== false;
 	const sinStock = disponible && libro.sin_stock === true;
 	const sePuedeComprar = disponible && !sinStock;
+	const stock = libro.stock != null && Number.isFinite(Number(libro.stock)) ? Number(libro.stock) : null;
 
 	const agregar = () => {
 		onAgregar(libro);
@@ -51,6 +58,12 @@ export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 
 				<div className='card-footer'>
 					<span className='card-price'>{formatearPrecio(libro.precio)}</span>
+					{sePuedeComprar && stock !== null && stock > 0 && (
+						<p className={`card-stock ${claseStock(stock)}`}>
+							<span className='card-stock-punto' aria-hidden='true' />
+							{textoStock(stock)}
+						</p>
+					)}
 					{sePuedeComprar ? (
 						<button
 							type='button'
@@ -112,7 +125,7 @@ export const ProductList = ({ libros, cargando, error, onReintentar, carrito, on
 			<div className='state'>
 				<Icon name='search' size={48} strokeWidth={1.2} />
 				<h3>No encontramos libros</h3>
-				<p>Pruebe con otras palabras o quite algunos filtros.</p>
+				<p>Probá con otras palabras o quitá algunos filtros.</p>
 				<button type='button' className='btn btn-ghost' onClick={onLimpiar}>
 					Limpiar búsqueda y filtros
 				</button>

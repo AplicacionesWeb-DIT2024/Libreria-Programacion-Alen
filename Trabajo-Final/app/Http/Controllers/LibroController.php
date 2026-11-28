@@ -65,6 +65,7 @@ class LibroController extends Controller
                 'id'                  => $libro->id,
                 'nombre'              => $libro->nombre,
                 'idioma'              => $libro->idioma,
+                'stock'               => (int) $libro->stock,
                 'sin_stock'           => $libro->stock <= 0,
                 'edicion'             => $libro->edicion,
                 'anio_publicacion'    => $libro->anio_publicacion,
