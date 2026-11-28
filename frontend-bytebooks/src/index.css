@@ -537,6 +537,42 @@ a {
 	font-weight: 900;
 }
 
+.card-stock {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--brand-700);
+}
+
+.card-stock-punto {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--brand);
+}
+
+.card-stock-poco {
+	color: #b45309;
+}
+
+.card-stock-poco .card-stock-punto {
+	background: #f59e0b;
+	box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.card-stock-ultimo {
+	color: var(--danger);
+}
+
+.card-stock-ultimo .card-stock-punto {
+	background: var(--danger);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+
 
 .card-sin-stock .card-media img {
 	filter: grayscale(1);
