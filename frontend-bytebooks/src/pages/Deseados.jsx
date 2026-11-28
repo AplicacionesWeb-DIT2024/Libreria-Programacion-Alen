@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useDeseados } from '../context/ListaDeseadosContext';
@@ -143,7 +143,14 @@ const FilaSkeleton = () => (
 );
 
 export const Deseados = ({ carrito }) => {
-	const { items, cantidad, cargando, alternar } = useDeseados();
+	const { items, cantidad, cargando, alternar, recargar } = useDeseados();
+
+
+	useEffect(() => {
+		const control = new AbortController();
+		recargar(control.signal);
+		return () => control.abort();
+	}, [recargar]);
 
 	const [busqueda, setBusqueda] = useState('');
 	const [filtros, setFiltros] = useState(FILTROS_VACIOS);

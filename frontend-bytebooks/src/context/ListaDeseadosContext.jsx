@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { agregarDeseadoApi, getDeseadosApi, quitarDeseadoApi } from '../services/api';
@@ -14,35 +14,58 @@ export const DeseadosProvider = ({ children }) => {
 	const [cargando, setCargando] = useState(false);
 
 	const enCurso = useRef(new Set());
+	const yaCargo = useRef(false);
+
+
+	const cargar = useCallback(
+		async (signal) => {
+			if (!token) return;
+			if (!yaCargo.current) setCargando(true);
+
+			try {
+				const datos = await getDeseadosApi(token, signal);
+				if (enCurso.current.size === 0) {
+					setItems(datos.items.map(normalizarLibro));
+				}
+				yaCargo.current = true;
+			} catch (err) {
+				if (err.name !== 'AbortError' && !yaCargo.current) {
+					mostrarToast('No pudimos cargar su lista de deseados.', { tipo: 'error' });
+				}
+			} finally {
+				if (!signal?.aborted) setCargando(false);
+			}
+		},
+		[token],
+	);
 
 	useEffect(() => {
+		yaCargo.current = false;
+
 		if (!usuario) {
 			setItems([]);
 			return;
 		}
 
-		let activo = true;
 		const control = new AbortController();
-		setCargando(true);
-
-		getDeseadosApi(token, control.signal)
-			.then((datos) => activo && setItems(datos.items.map(normalizarLibro)))
-			.catch((err) => {
-				if (activo && err.name !== 'AbortError') {
-					mostrarToast('No pudimos cargar su lista de deseados.', { tipo: 'error' });
-				}
-			})
-			.finally(() => activo && setCargando(false));
-
-		return () => {
-			activo = false;
-			control.abort();
-		};
+		cargar(control.signal);
+		return () => control.abort();
 	}, [usuario?.id]);
+
+	useEffect(() => {
+		if (!usuario) return;
+
+		const alVolver = () => {
+			if (document.visibilityState === 'visible') cargar();
+		};
+		document.addEventListener('visibilitychange', alVolver);
+		return () => document.removeEventListener('visibilitychange', alVolver);
+	}, [usuario, cargar]);
 
 	const ids = useMemo(() => new Set(items.map((i) => i.id)), [items]);
 	const esDeseado = (libroId) => ids.has(libroId);
 
+	
 	const alternar = async (libro) => {
 		if (!usuario || enCurso.current.has(libro.id)) return;
 		enCurso.current.add(libro.id);
@@ -50,7 +73,9 @@ export const DeseadosProvider = ({ children }) => {
 		const estaba = ids.has(libro.id);
 
 		setItems((prev) =>
-			estaba ? prev.filter((i) => i.id !== libro.id) : [{ ...libro, disponible: true }, ...prev],
+			estaba
+				? prev.filter((i) => i.id !== libro.id)
+				: [{ ...libro, disponible: true, agregado_en: new Date().toISOString() }, ...prev],
 		);
 
 		try {
@@ -58,7 +83,13 @@ export const DeseadosProvider = ({ children }) => {
 				await quitarDeseadoApi(libro.id, token);
 				mostrarToast('Se quitó de su lista de deseados.');
 			} else {
-				await agregarDeseadoApi(libro.id, token);
+				const datos = await agregarDeseadoApi(libro.id, token);
+
+				const delServidor = datos.items.find((i) => i.id === libro.id);
+				if (delServidor) {
+					const real = normalizarLibro(delServidor);
+					setItems((prev) => prev.map((i) => (i.id === libro.id ? real : i)));
+				}
 				mostrarToast('Se agregó a su lista de deseados.');
 			}
 		} catch (err) {
@@ -72,7 +103,9 @@ export const DeseadosProvider = ({ children }) => {
 	};
 
 	return (
-		<DeseadosContext.Provider value={{ items, cantidad: items.length, cargando, esDeseado, alternar }}>
+		<DeseadosContext.Provider
+			value={{ items, cantidad: items.length, cargando, esDeseado, alternar, recargar: cargar }}
+		>
 			{children}
 		</DeseadosContext.Provider>
 	);
