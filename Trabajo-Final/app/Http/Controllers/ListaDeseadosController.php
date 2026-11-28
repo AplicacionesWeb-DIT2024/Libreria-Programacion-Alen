@@ -70,6 +70,7 @@ class ListaDeseadosController extends Controller
                 'imagen_referencia_2' => $libro->imagen_referencia_2,
                 'imagen_referencia_3' => $libro->imagen_referencia_3,
                 'disponible'          => $this->estaDisponible($libro),
+                'agregado_en'         => $libro->pivot->created_at->toIso8601String(),
             ]);
 
         return [
