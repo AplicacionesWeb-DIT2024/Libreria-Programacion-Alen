@@ -1131,24 +1131,3 @@ a {
 .user-menu-link .badge {
 	margin-left: auto;
 }
-
-.deseados-page {
-	max-width: var(--max);
-	margin: 0 auto;
-	padding: 32px 20px 64px;
-}
-
-.deseados-head {
-	margin-bottom: 24px;
-}
-
-.deseados-head h1 {
-	font-family: var(--pixel);
-	font-size: clamp(16px, 2.4vw, 22px);
-	font-weight: 400;
-	line-height: 1.6;
-}
-
-.deseados-head p {
-	color: var(--muted);
-}
