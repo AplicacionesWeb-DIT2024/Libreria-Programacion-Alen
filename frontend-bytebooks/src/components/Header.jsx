@@ -97,6 +97,9 @@ export const Header = ({ carrito }) => {
 									<Link to='/mis-pedidos' className='user-menu-link' onClick={() => setMenuUsuario(false)}>
 										<Icon name='cart' size={18} /> Mis pedidos
 									</Link>
+									<Link to='/notificaciones' className='user-menu-link' onClick={() => setMenuUsuario(false)}>
+										<Icon name='bell' size={18} /> Notificaciones
+									</Link>
 									<Link to='/deseados' className='user-menu-link' onClick={() => setMenuUsuario(false)}>
 										<Icon name='heart' size={18} /> Mi lista de deseados
 										{cantidadDeseados > 0 && <span className='badge badge-inline'>{cantidadDeseados}</span>}

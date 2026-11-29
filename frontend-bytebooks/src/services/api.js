@@ -102,11 +102,20 @@ export const cambiarPasswordApi = (datos, token) => request('/perfil/password', 
 export const getLibroApi = (id, signal) => request(`/libros/${id}`, { signal });
 
 
-export const getNotificacionesApi = (token, signal) => request('/notificaciones', { token, signal });
+export const getNotificacionesApi = (token, { porPagina = 20, soloNoLeidas = false, cursor = null } = {}, signal) => {
+	const params = new URLSearchParams({ por_pagina: porPagina });
+	if (soloNoLeidas) params.set('solo', 'no-leidas');
+	if (cursor) params.set('cursor', cursor);
+	return request(`/notificaciones?${params}`, { token, signal });
+};
 
-export const marcarNotificacionApi = (id, token) => request(`/notificaciones/${id}/leida`, { method: 'PATCH', token });
+export const avisarCambioNotificaciones = () => window.dispatchEvent(new Event('notificaciones-cambiaron'));
 
-export const marcarTodasNotificacionesApi = (token) => request('/notificaciones/leidas', { method: 'PATCH', token });
+export const marcarNotificacionApi = (id, token) =>
+	request(`/notificaciones/${id}/leida`, { method: 'PATCH', token }).then(avisarCambioNotificaciones);
+
+export const marcarTodasNotificacionesApi = (token) =>
+	request('/notificaciones/leidas', { method: 'PATCH', token }).then(avisarCambioNotificaciones);
 
 export const suscribirPushApi = (suscripcion, token) =>
 	request('/notificaciones/suscripcion', { method: 'POST', body: suscripcion, token });
