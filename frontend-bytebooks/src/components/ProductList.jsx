@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ImageCarousel } from './ImageCarousel';
 import { Icon } from './Icon';
 import { BotonDeseado } from './BotonDeseado';
@@ -18,11 +19,18 @@ const formatearAutores = (texto = '') => {
 
 export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 	const [recienAgregado, setRecienAgregado] = useState(false);
+	const navigate = useNavigate();
+	const urlDetalle = `/libro/${libro.id}`;
 
 	const disponible = libro.disponible !== false;
 	const sinStock = disponible && libro.sin_stock === true;
 	const sePuedeComprar = disponible && !sinStock;
 	const stock = libro.stock != null && Number.isFinite(Number(libro.stock)) ? Number(libro.stock) : null;
+
+	const irAlDetalle = (e) => {
+		if (e.target.closest('button, a')) return;
+		navigate(urlDetalle);
+	};
 
 	const agregar = () => {
 		onAgregar(libro);
@@ -36,7 +44,7 @@ export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 
 	return (
 		<article className={`card ${disponible ? '' : 'card-no-disponible'} ${sinStock ? 'card-sin-stock' : ''}`}>
-			<figure className='card-media'>
+			<figure className='card-media card-media-link' onClick={irAlDetalle}>
 				<ImageCarousel alt={libro.nombre} images={libro.imagenes} />
 				{!disponible && <span className='card-tag card-tag-no-disponible'>No disponible</span>}
 				{sinStock && <span className='sello-sin-stock'>Sin stock</span>}
@@ -45,7 +53,9 @@ export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 
 			<div className='card-body'>
 				<h3 className='card-title' title={libro.nombre}>
-					{libro.nombre}
+					<Link to={urlDetalle} className='card-title-link'>
+						{libro.nombre}
+					</Link>
 				</h3>
 				{categoria && <p className='card-category'>{categoria}</p>}
 				{autores && (
@@ -80,6 +90,9 @@ export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 					)}
 				</div>
 				{sePuedeComprar && enCarrito > 0 && <p className='card-incart'>Ya tenés {enCarrito} en el carrito</p>}
+				<Link to={urlDetalle} className='card-ver-detalle' aria-label={`Ver detalle de ${libro.nombre}`}>
+					Ver detalle
+				</Link>
 			</div>
 		</article>
 	);

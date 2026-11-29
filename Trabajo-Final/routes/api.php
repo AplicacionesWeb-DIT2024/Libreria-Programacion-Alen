@@ -42,10 +42,8 @@ Route::post('/registro', [AuthApiController::class, 'registrarApi'])->middleware
 
 Route::get('libros', [LibroController::class, 'index_api']);
 
-Route::get('libros/{id}', [LibroController::class, 'show_api']);
+Route::get('libros/{libro}', [LibroController::class, 'show_api'])->whereNumber('libro');
 
-
-Route::get('/usuarios/{id}', [UsuarioController::class, 'show_api']);
 
 Route::post('/agregarUsuario', [UsuarioController::class, 'store_api']);
 
