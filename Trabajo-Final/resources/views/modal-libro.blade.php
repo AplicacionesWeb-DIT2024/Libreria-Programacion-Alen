@@ -53,6 +53,13 @@
                 <div class="mb-2"> <b> Categoria a la que pertenece:</b> {{$categoria}} </div> 
                 <div class="mb-2"> <b> Subcategoria a la que pertenece:</b> {{$subcategoria}} </div> 
                 <div class="mb-2"> <b> Editorial a la que pertenece:</b> {{$editorial}} </div> 
+                <div class="mb-2"><b> Descripción:</b>
+                    @if ($descripcion)
+                        <div class="descripcion-libro mt-1">{{ $descripcion }}</div>
+                    @else
+                        <span class="text-muted">Sin descripción</span>
+                    @endif
+                </div>
                 <div class="mb-2"> <b> Pais de origen:</b> {{$pais_origen}} </div> 
                 <div class="mb-2"> 
                     <b> Autores: </b> 

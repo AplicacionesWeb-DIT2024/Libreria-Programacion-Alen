@@ -8,7 +8,7 @@
         </h5>
         <hr class="mb-3">
         <div class="row">
-            <div class="col">
+            <div class="col-12 col-lg-6">
 
                 <div class="form-group">
                     <label for="editar_nombre"><i class="fa-solid fa-book"></i> Nombre del libro</label>
@@ -59,6 +59,19 @@
                         @endforeach
                     </select>
                     @include('_campoError', ['campo' => 'editorial', 'bag' => 'editarLibro'])
+                </div>
+
+                <div class="form-group mt-3 mb-3">
+                    <label for="editar_descripcion"><i class="fas fa-align-left"></i> Descripción (opcional)</label>
+                    <textarea class="form-control campo-descripcion" id="editar_descripcion" name="descripcion" data-field="descripcion"
+                              rows="4" maxlength="5000" data-contador
+                              placeholder="De qué trata, a quién está dirigido, qué temas cubre…"
+                              aria-describedby="editar_descripcion-help editar_descripcion-contador">{{ old('descripcion') }}</textarea>
+                    <div class="d-flex justify-content-between gap-2 mt-1">
+                        <small id="editar_descripcion-help" class="form-text text-muted">Se muestra en la página del libro.</small>
+                        <small id="editar_descripcion-contador" class="form-text text-muted text-nowrap" aria-live="polite">0 / 5000</small>
+                    </div>
+                    @include('_campoError', ['campo' => 'descripcion', 'bag' => 'editarLibro'])
                 </div>
                 
 
@@ -131,7 +144,7 @@
                 </div>
                 
             </div>
-            <div class="col"> 
+            <div class="col-12 col-lg-6"> 
                 <h5 class="mb-3">
                     <i class="fas fa-info-circle"></i> Detalles de Edición
                 </h5>

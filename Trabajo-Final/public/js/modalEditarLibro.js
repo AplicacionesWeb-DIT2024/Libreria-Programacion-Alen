@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    const campos = () => Array.from(form.querySelectorAll('input[name], select[name]'))
+    const campos = () => Array.from(form.querySelectorAll('input[name], select[name], textarea[name]'))
         .filter(el => !['_token', '_method', 'libro_id'].includes(el.name) && el.type !== 'checkbox');
 
     const feedback = el => form.querySelector(`[data-fb="${el.name}"]`);
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
         else $img.removeAttr('src').hide();
     }
 
-    $(form).on('input change', 'input, select', function () {
+    $(form).on('input change', 'input, select, textarea', function () {
         const el = this;
         if (el.type === 'checkbox') return;
         if (el.type === 'file') {

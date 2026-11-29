@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    const campos = () => Array.from(form.querySelectorAll('input[name], select[name]'))
+    const campos = () => Array.from(form.querySelectorAll('input[name], select[name], textarea[name]'))
         .filter(el => el.name !== '_token');
 
     const feedback = el => form.querySelector(`[data-fb="${el.name}"]`);
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $img.removeData('objectUrl').removeAttr('src').hide();
     }
 
-    $(form).on('input change', 'input, select', function () {
+    $(form).on('input change', 'input, select, textarea', function () {
         const el = this;
         if (el.type === 'file') {
             const msg = errorImagen(el);
