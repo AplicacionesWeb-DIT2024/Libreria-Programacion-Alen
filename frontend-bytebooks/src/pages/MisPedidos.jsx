@@ -117,30 +117,35 @@ const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
 
 			{abierto && (
 				<div className='pedido-detalle' id={`pedido-${pedido.id}`}>
-					<SeguimientoPedido pedido={pedido} />
-					<ul className='pedido-items'>
-						{pedido.items.map((item) => (
-							<li key={item.libro} className='pedido-item'>
-								{item.imagen ? (
-									<img src={item.imagen} alt='' className='cart-thumb' loading='lazy' />
-								) : (
-									<span className='cart-thumb cart-thumb-empty'>
-										<Icon name='book' />
-									</span>
-								)}
-								<div className='pedido-item-info'>
-									<p className='cart-name'>{item.nombre}</p>
-									<p className='pedido-item-precio'>
-										{item.cantidad} × {formatearPrecio(item.precio_unitario)}
-									</p>
-								</div>
-								<strong>{formatearPrecio(item.precio_total)}</strong>
-							</li>
-						))}
-					</ul>
-					<p className='pedido-domicilio'>
-						Envío a: {pedido.domicilio}
-					</p>
+					<section className='pedido-bloque'>
+						<h3 className='pedido-subtitulo'>Seguimiento del envío</h3>
+						<SeguimientoPedido pedido={pedido} />
+					</section>
+
+					<section className='pedido-bloque'>
+						<h3 className='pedido-subtitulo'>Libros del pedido</h3>
+						<ul className='pedido-items'>
+							{pedido.items.map((item) => (
+								<li key={item.libro} className='pedido-item'>
+									{item.imagen ? (
+										<img src={item.imagen} alt='' className='cart-thumb' loading='lazy' />
+									) : (
+										<span className='cart-thumb cart-thumb-empty'>
+											<Icon name='book' />
+										</span>
+									)}
+									<div className='pedido-item-info'>
+										<p className='cart-name'>{item.nombre}</p>
+										<p className='pedido-item-precio'>
+											{item.cantidad} × {formatearPrecio(item.precio_unitario)}
+										</p>
+									</div>
+									<strong>{formatearPrecio(item.precio_total)}</strong>
+								</li>
+							))}
+						</ul>
+						<p className='pedido-domicilio'>Envío a: {pedido.domicilio}</p>
+					</section>
 				</div>
 			)}
 		</li>
