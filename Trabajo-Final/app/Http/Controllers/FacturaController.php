@@ -28,7 +28,7 @@ class FacturaController extends Controller
         $cliente = $this->validarCliente($request);
 
         $pedidos = Factura::where('cliente', $cliente->id)      
-            ->with(['detalles.datosLibro', 'historial'])                       
+            ->with(['detalles.datosLibro.categoria_perteneciente', 'historial'])                       
             ->orderByDesc('created_at')                           
             ->get()
             ->map(fn (Factura $factura) => [
@@ -44,6 +44,7 @@ class FacturaController extends Controller
                     'libro'           => $detalle->libro,
                     'nombre'          => $detalle->datosLibro?->nombre ?? 'Libro no disponible',
                     'imagen'          => $detalle->datosLibro?->imagen_original,
+                    'categoria' => $detalle->datosLibro?->categoria_perteneciente?->nombre,
                     'cantidad'        => (int) $detalle->cantidad,
                     'precio_unitario' => (float) $detalle->precio_unitario,
                     'precio_total'    => (float) $detalle->precio_total,
