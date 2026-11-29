@@ -34,7 +34,7 @@ class EstadisticasController extends Controller
 
         return response()->json([
             'total'          => $porEstado->sum(),
-            'aceptadas'      => collect(EstadoFactura::pagados())->sum(fn ($e) => $n($e)),
+            'aceptadas'      => collect(EstadoFactura::pagados())->sum(fn ($e) => $porEstado[$e instanceof EstadoFactura ? $e->value : $e] ?? 0),
             'pendientes'     => $n(EstadoFactura::Pendiente),
             'canceladas'     => $n(EstadoFactura::Cancelada),
             'rechazadas'     => $n(EstadoFactura::Rechazada),
