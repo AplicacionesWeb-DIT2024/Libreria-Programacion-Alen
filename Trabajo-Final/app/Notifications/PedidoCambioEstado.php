@@ -15,15 +15,14 @@ class PedidoCambioEstado extends Notification
         public EstadoFactura $estado,
     ) {}
 
-    public static function textos(EstadoFactura $estado): ?array
-    {
+    public static function textos(EstadoFactura $estado): ?array{
         return match ($estado) {
-            EstadoFactura::Aceptada          => ['Pago aprobado', 'Recibimos el pago de su pedido #:id.', 'pago'],
-            EstadoFactura::Rechazada         => ['Pago rechazado', 'El pago del pedido #:id fue rechazado.', 'rechazo'],
-            EstadoFactura::EnPreparacion     => ['Pedido en preparación', 'Estamos preparando su pedido #:id.', 'preparacion'],
-            EstadoFactura::EnDistribucion    => ['Su pedido está en camino', 'El pedido #:id salió hacia su domicilio.', 'camino'],
-            EstadoFactura::RecibidoDomicilio => ['Pedido entregado', 'El pedido #:id llegó a su domicilio.', 'entregado'],
-            default                          => null,   
+            EstadoFactura::Aceptada          => ['Pago aprobado', 'Recibimos el pago de su pedido.', 'pago'],
+            EstadoFactura::Rechazada         => ['Pago rechazado', 'No se pudo aprobar el pago de su pedido.', 'rechazo'],
+            EstadoFactura::EnPreparacion     => ['Pedido en preparación', 'Estamos preparando su pedido.', 'preparacion'],
+            EstadoFactura::EnDistribucion    => ['Su pedido está en camino', 'Ya salió hacia su domicilio.', 'camino'],
+            EstadoFactura::RecibidoDomicilio => ['Pedido entregado', 'Su pedido ha sido entregado. ¡Que lo disfrute!', 'entregado'],
+            default                          => null,
         };
     }
 

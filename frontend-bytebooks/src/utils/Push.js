@@ -1,6 +1,8 @@
 import { desuscribirPushApi, suscribirPushApi } from '../services/api';
 
 const CLAVE_PUBLICA = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+const CLAVE_PREGUNTA = 'bytebooks-push-preguntado';
+const DIAS_ENTRE_PREGUNTAS = 7;
 
 export const soportaPush = () =>
 	typeof window !== 'undefined' &&
@@ -67,4 +69,35 @@ export const sincronizarPush = async (token) => {
 export const quitarPushDeEsteDispositivo = async (token) => {
 	const suscripcion = await suscripcionActual();
 	if (suscripcion) await desuscribirPushApi(suscripcion.endpoint, token);
+};
+
+
+
+const preguntadoHacePoco = () => {
+	try {
+		const cuando = Number(localStorage.getItem(CLAVE_PREGUNTA));
+		return cuando > 0 && Date.now() - cuando < DIAS_ENTRE_PREGUNTAS * 24 * 60 * 60 * 1000;
+	} catch {
+		return false;
+	}
+};
+
+
+export const pedirAlPrimerClic = (token, alTerminar) => {
+	if (permisoPush() !== 'default' || preguntadoHacePoco()) return () => {};
+
+	const pedir = () => {
+		dejarDeEsperar();
+		try {
+			localStorage.setItem(CLAVE_PREGUNTA, String(Date.now()));
+		} catch {
+		}
+		activarPush(token)
+			.catch(() => {})
+			.finally(() => alTerminar?.());
+	};
+
+	const dejarDeEsperar = () => document.removeEventListener('click', pedir, true);
+	document.addEventListener('click', pedir, true);
+	return dejarDeEsperar;
 };
