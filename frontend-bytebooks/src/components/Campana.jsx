@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useCerrarAlSalir } from '../hooks/useCerrarAlSalir';
 import { useNotificaciones } from '../hooks/useNotificaciones';
-import { activarPush, estaSuscripto, permisoPush, sincronizarPush } from '../utils/Push';
+import { activarPush, estaSuscripto, permisoPush, pedirAlPrimerClic, sincronizarPush } from '../utils/Push';
 import { Icon } from './Icon';
 import './Campana.css';
 
@@ -99,9 +99,11 @@ export const Campana = () => {
 	const cerrar = useCallback(() => setAbierta(false), []);
 	const ref = useCerrarAlSalir(abierta, cerrar);
 	const { lista, noLeidas, cargando, recargar, marcarLeida, marcarTodas } = useNotificaciones(token);
+    const [versionPush, setVersionPush] = useState(0);
 
 	useEffect(() => {
-		if (token) sincronizarPush(token).catch(() => {});
+		if (!token) return;
+		return pedirAlPrimerClic(token, () => setVersionPush((v) => v + 1));
 	}, [token]);
 
 	const abrir = () => {
@@ -140,7 +142,7 @@ export const Campana = () => {
 						)}
 					</div>
 
-					<ActivarPush token={token} />
+					<ActivarPush key={versionPush} token={token} />
 
 					{cargando && lista.length === 0 ? (
 						<div className='notif-vacio'>
