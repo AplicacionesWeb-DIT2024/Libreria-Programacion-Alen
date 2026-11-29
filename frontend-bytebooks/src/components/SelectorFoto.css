@@ -1,0 +1,70 @@
+.foto-selector {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	flex-wrap: wrap;
+}
+
+.foto-avatar {
+	flex-shrink: 0;
+	width: 96px;
+	height: 96px;
+	border-radius: 50%;
+	overflow: hidden;
+	display: grid;
+	place-items: center;
+	background: var(--brand-50);
+	color: var(--brand-700);
+	border: 3px solid color-mix(in srgb, var(--brand) 35%, transparent);
+	box-shadow: var(--shadow-sm);
+}
+
+.foto-avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover; 
+}
+
+.foto-avatar-error {
+	border-color: var(--danger);
+}
+
+.foto-iniciales {
+	font-family: var(--pixel);
+	font-size: 22px;
+}
+
+.foto-acciones {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+
+.foto-selector .foto-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+}
+
+.foto-selector .foto-input:focus-visible + .foto-boton {
+	outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent);
+	outline-offset: 2px;
+}
+
+.foto-boton-off {
+	opacity: 0.5;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.foto-quitar:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}

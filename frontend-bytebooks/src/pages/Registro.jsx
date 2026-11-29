@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation  } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Campo, InputPassword, ariaCampo } from '../components/Campo';
+import { SelectorFoto } from '../components/SelectorFoto';
 import { Icon } from '../components/Icon';
 import { SelectorPais } from '../components/SelectorPais';
 import { PAIS_POR_DEFECTO, buscarPais, limpiarTelefono } from '../utils/Paises';
-import {PROVINCIAS,fechaMaximaNacimiento,prepararRegistro,requisitosPassword,validarCampo,validarRegistro,} from '../utils/validaciones';
+import {limpiar, aFormData, validarFoto, PROVINCIAS,fechaMaximaNacimiento,prepararRegistro,requisitosPassword,validarCampo,validarRegistro,} from '../utils/validaciones';
 import './Auth.css';
 import { useToast } from '../context/ToastContext';
 
@@ -38,6 +39,22 @@ export const Registro = () => {
 	const [tocados, setTocados] = useState({});
 	const [errorGeneral, setErrorGeneral] = useState('');
 	const [enviando, setEnviando] = useState(false);
+	const location = useLocation();
+	const [foto, setFoto] = useState(null);
+
+	const elegirFoto = (archivo) => {
+		const error = validarFoto(archivo);
+		setErrorGeneral('');
+		setErrores((er) => ({ ...er, foto_perfil: error }));
+		if (!error) setFoto(archivo); 
+	};
+
+	const quitarFoto = () => {
+		setFoto(null);
+		setErrores((er) => ({ ...er, foto_perfil: null }));
+	};
+
+	const iniciales = `${limpiar(datos.nombre)[0] ?? ''}${limpiar(datos.apellido)[0] ?? ''}`.toUpperCase();
 
 	const cambiar = (e) => {
 		const { name, value } = e.target;
@@ -61,13 +78,16 @@ export const Registro = () => {
 	};
 
 	const enfocarPrimerError = (errs) => {
-		const primero = Object.keys(INICIAL).find((campo) => errs[campo]);
+		const primero = ['foto_perfil', ...Object.keys(INICIAL)].find((campo) => errs[campo]);
 		if (primero) formRef.current?.querySelector(`[name="${primero}"]`)?.focus();
 	};
 
 	const enviar = async (e) => {
 		e.preventDefault();
 		const errs = validarRegistro(datos);
+		const errorFoto = validarFoto(foto);
+		if (errorFoto) errs.foto_perfil = errorFoto;
+
 		setErrores(errs);
 		setTocados(Object.fromEntries(Object.keys(INICIAL).map((k) => [k, true])));
 		if (Object.keys(errs).length) {
@@ -81,17 +101,18 @@ export const Registro = () => {
 			const telefono = limpiarTelefono(datos.telefono, datos.pais_telefono);
 			payload.telefono = telefono || null;
 			payload.pais_telefono = telefono ? datos.pais_telefono : null;
-			const nuevo = await registrar(payload);
+
+			const nuevo = await registrar(aFormData({ ...payload, foto_perfil: foto }));
 			mostrarToast(`¡Bienvenido/a, ${nuevo.nombre}! Su cuenta fue creada.`);
 			navigate(location.state?.desde ?? '/', { replace: true });
 		} catch (err) {
-			if (err.status === 422 && Object.keys(err.errores).length) {
+			if (Object.keys(err.errores ?? {}).length) {
 				const delServidor = Object.fromEntries(
 					Object.entries(err.errores).map(([campo, mensajes]) => [campo, mensajes[0]]),
 				);
 				setErrores(delServidor);
 				enfocarPrimerError(delServidor);
-				setErrorGeneral('Revise los campos marcados.');
+				setErrorGeneral(err.status === 422 ? 'Revise los campos marcados.' : err.message);
 			} else {
 				setErrorGeneral(err.message);
 			}
@@ -135,6 +156,24 @@ export const Registro = () => {
 				<form ref={formRef} onSubmit={enviar} noValidate className='auth-form'>
 					<fieldset className='form-section'>
 						<legend>Datos personales</legend>
+						<Campo
+							id='foto_perfil'
+							label='Foto de perfil'
+							opcional
+							className='campo-foto'
+							error={errores.foto_perfil}
+							ayuda='JPG, PNG o WEBP, hasta 2 MB.'
+						>
+						<SelectorFoto
+							archivo={foto}
+							iniciales={iniciales}
+							error={errores.foto_perfil}
+							ayuda='JPG, PNG o WEBP, hasta 2 MB.'
+							onElegir={elegirFoto}
+							onQuitar={quitarFoto}
+							deshabilitado={enviando}
+						/>
+					</Campo>
 						<div className='form-grid'>
 							<Campo id='nombre' label='Nombre' error={errores.nombre}>
 								<input {...props('nombre')} type='text' autoComplete='given-name' />

@@ -298,3 +298,7 @@
 .auth-info svg {
 	flex-shrink: 0;
 }
+
+.campo-foto {
+	margin-bottom: 16px;
+}

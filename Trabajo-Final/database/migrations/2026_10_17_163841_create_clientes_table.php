@@ -22,6 +22,8 @@ return new class extends Migration
             $table->string('domicilio_localidad');
             $table->string('domicilio_provincia');
             $table->string('domicilio_codigo_postal', 4);
+            $table->string('foto_perfil', 2048)->nullable();  
+            $table->string('foto_perfil_public_id')->nullable();
             $table->timestamps();
         });
     }

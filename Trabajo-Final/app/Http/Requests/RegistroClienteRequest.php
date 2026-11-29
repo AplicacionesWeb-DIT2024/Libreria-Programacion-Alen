@@ -16,7 +16,7 @@ class RegistroClienteRequest extends FormRequest
         'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
     ];
 
-    private const REGEX_NOMBRE = "/^[\p{L}][\p{L}\s'’.-]*$/u";
+    protected const REGEX_NOMBRE = "/^[\p{L}][\p{L}\s'’.-]*$/u";
 
     public function authorize(): bool
     {
@@ -108,6 +108,10 @@ class RegistroClienteRequest extends FormRequest
             'domicilio_localidad' => ['required', 'string', 'max:255'],
             'domicilio_provincia' => ['required', 'string', Rule::in(self::PROVINCIAS)],
             'domicilio_codigo_postal' => ['required', 'regex:/^\d{4}$/'],
+            'foto_perfil' => [ 'nullable','file', 'image','mimes:jpg,jpeg,png,webp', 
+                            'mimetypes:image/jpeg,image/png,image/webp',
+                            'max:2048',   
+            ],
         ];
     }
 
@@ -144,6 +148,11 @@ class RegistroClienteRequest extends FormRequest
             'domicilio_numero.regex' => 'Ingrese un número de calle válido (por ejemplo 1234, 12B o S/N).',
             'domicilio_provincia.in' => 'Elija una provincia de la lista.',
             'domicilio_codigo_postal.regex' => 'El código postal debe tener 4 números.',
+            'foto_perfil.image'     => 'El archivo debe ser una imagen.',
+            'foto_perfil.mimes'     => 'La foto debe ser JPG, PNG o WEBP.',
+            'foto_perfil.mimetypes' => 'La foto debe ser JPG, PNG o WEBP.',
+            'foto_perfil.max'       => 'La foto no puede superar los 2 MB.',
+            'foto_perfil.uploaded'  => 'No se pudo subir la foto (puede ser demasiado pesada).',
         ];
     }
 
@@ -163,6 +172,7 @@ class RegistroClienteRequest extends FormRequest
             'domicilio_localidad' => 'localidad',
             'domicilio_provincia' => 'provincia',
             'domicilio_codigo_postal' => 'código postal',
+            'foto_perfil'             => 'foto de perfil',
         ];
     }
 }

@@ -21,6 +21,10 @@ class Cliente extends Model
         'domicilio_localidad'
     ];
 
+    protected $hidden = [
+        'foto_perfil_public_id',
+    ];
+
     protected $casts = [
         'fecha_nacimiento' => 'date:Y-m-d',
     ];

@@ -104,6 +104,25 @@ const REGLAS = {
 	},
 };
 
+export const FOTO_TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
+export const FOTO_MAX_MB = 2;
+
+export const validarFoto = (archivo) => {
+	if (!archivo) return null; 
+	if (!FOTO_TIPOS.includes(archivo.type)) return 'La foto debe ser JPG, PNG o WEBP.';
+	if (archivo.size > FOTO_MAX_MB * 1024 * 1024) return `La foto no puede superar los ${FOTO_MAX_MB} MB.`;
+	return null;
+};
+
+export const aFormData = (datos) => {
+	const fd = new FormData();
+	Object.entries(datos).forEach(([clave, valor]) => {
+		if (valor === null || valor === undefined) return;
+		fd.append(clave, typeof valor === 'boolean' ? (valor ? '1' : '0') : valor);
+	});
+	return fd;
+};
+
 export const validarCampo = (campo, datos) => REGLAS[campo]?.(datos[campo], datos) ?? null;
 
 export const validarRegistro = (datos) =>

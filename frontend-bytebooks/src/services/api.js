@@ -19,6 +19,7 @@ export class ApiError extends Error {
 }
 
 const request = async (ruta, { method = 'GET', body, token, signal } = {}) => {
+	const esFormData = body instanceof FormData;
 	let res;
 	try {
 		res = await fetch(`${BASE}${ruta}`, {
@@ -26,10 +27,10 @@ const request = async (ruta, { method = 'GET', body, token, signal } = {}) => {
 			signal,
 			headers: {
 				Accept: 'application/json',
-				...(body ? { 'Content-Type': 'application/json' } : {}),
+				...(body && !esFormData ? { 'Content-Type': 'application/json' } : {}),
 				...(token ? { Authorization: `Bearer ${token}` } : {}),
 			},
-			body: body ? JSON.stringify(body) : undefined,
+			body: !body ? undefined : esFormData ? body : JSON.stringify(body),
 		});
 	} catch (e) {
 		if (e.name === 'AbortError') throw e;
@@ -43,7 +44,7 @@ const request = async (ruta, { method = 'GET', body, token, signal } = {}) => {
 			data?.error ??
 			data?.message ??
 			(res.status === 429 ? 'Demasiados intentos. Espere un minuto y vuelva a probar.' : `Error ${res.status}`);
-		throw new ApiError(res.status, mensaje, data?.errors ?? {});
+		throw new ApiError(res.status, mensaje, data?.errors ?? {}, data ?? {});
 	}
 
 	return data;
