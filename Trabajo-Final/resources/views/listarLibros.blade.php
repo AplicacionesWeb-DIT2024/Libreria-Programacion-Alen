@@ -13,6 +13,7 @@
     <script src="{{ asset('js/modalAgregar.js') }}"></script>
     <script src="{{ asset('js/modalAgregarLibro.js') }}"></script>
     <script src="{{ asset('js/modalEditarLibro.js') }}"></script>
+    <script src="{{ asset('js/contadorTextarea.js') }}"></script>
 
 @endsection
 @section('css')
@@ -108,6 +109,7 @@
                                     data-imagen_original="{{ $libro->imagen_original }}"
                                     data-imagen_referencia_2="{{ $libro->imagen_referencia_2 ?? '' }}"
                                     data-imagen_referencia_3="{{ $libro->imagen_referencia_3 ?? '' }}"
+                                    data-descripcion="{{ $libro->descripcion }}"
 
                                     data-action="{{ route('libros.update', $libro) }}"
                                     title="Modificar">
@@ -156,6 +158,7 @@
                     'edicion' => $libro->edicion,
                     'anio_publicacion' => $libro->anio_publicacion,
                     'precio' => $libro->precio,
+                    'descripcion' => $libro->descripcion,
                     'imagen_original' => $libro->imagen_original,
                     'imagen_referencia_2' => $libro->imagen_referencia_2,
                     'imagen_referencia_3' => $libro->imagen_referencia_3,

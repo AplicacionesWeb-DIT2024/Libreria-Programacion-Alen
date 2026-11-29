@@ -96,6 +96,7 @@ class LibroController extends Controller
     }
 
     public function store(Request $request) {
+        $this->limpiarDescripcion($request);
 
         $imagen = ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'];
         $paises  = collect(config('countries'))->values()->all();
@@ -133,6 +134,7 @@ class LibroController extends Controller
             'anio_publicacion' => ['required', 'integer', 'min:1000', 'max:' . date('Y')],
             'stock'            => ['required', 'integer', 'min:0'],
             'precio'           => ['required', 'numeric', 'min:0'],
+            'descripcion'      => ['nullable', 'string', 'max:5000'],
             'idioma'         => ['required', Rule::in($idiomas)],
             'pais_origen'    => ['required', Rule::in($paises)],
             'pais_impresion' => ['required', Rule::in($paises)],
@@ -156,6 +158,8 @@ class LibroController extends Controller
             '*.image'     => 'El archivo debe ser una imagen.',
             '*.mimes'     => 'Solo se permiten imágenes JPG, PNG o WEBP.',
             '*.mimetypes' => 'Solo se permiten imágenes JPG, PNG o WEBP.',
+            'descripcion.max'    => 'La descripción no puede superar los 5000 caracteres.',
+            'descripcion.string' => 'La descripción debe ser un texto.',
             '*.max'       => 'La imagen no puede superar los 5 MB.',
             '*.uploaded'  => 'No se pudo subir la imagen (puede ser demasiado pesada).',
         ]);
@@ -174,6 +178,7 @@ class LibroController extends Controller
         $libro->edicion = $request->edicion;
         $libro->anio_publicacion = $request->anio_publicacion;
         $libro->precio = $request->precio;
+        $libro->descripcion = $request->descripcion;
         $libro->categoria = $request->categoria; 
         $libro->subcategoria = $request->subcategoria;
         $libro->usuario_creacion = Auth::id();
@@ -228,6 +233,7 @@ class LibroController extends Controller
 
     
     public function update(Request $request, Libro $libro) {
+        $this->limpiarDescripcion($request);
         $imagen = ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'];
         $paises  = collect(config('countries'))->values()->all();
         $idiomas = array_keys(config('languages'));
@@ -265,6 +271,7 @@ class LibroController extends Controller
             'anio_publicacion' => ['required', 'integer', 'min:1000', 'max:' . date('Y')],
             'stock'            => ['required', 'integer', 'min:0'],
             'precio'           => ['required', 'numeric', 'min:0'],
+            'descripcion'      => ['nullable', 'string', 'max:5000'],
             'idioma'         => ['required', Rule::in($idiomas)],
             'pais_origen'    => ['required', Rule::in($paises)],
             'pais_impresion' => ['required', Rule::in($paises)],
@@ -284,6 +291,8 @@ class LibroController extends Controller
             'idioma.in'         => 'El idioma seleccionado no es válido.',
             'pais_origen.in'    => 'El país de origen seleccionado no es válido.',
             'pais_impresion.in' => 'El país de impresión seleccionado no es válido.',
+            'descripcion.max'    => 'La descripción no puede superar los 5000 caracteres.',
+            'descripcion.string' => 'La descripción debe ser un texto.',
             '*.image'     => 'El archivo debe ser una imagen.',
             '*.mimes'     => 'Solo se permiten imágenes JPG, PNG o WEBP.',
             '*.mimetypes' => 'Solo se permiten imágenes JPG, PNG o WEBP.',
@@ -304,18 +313,22 @@ class LibroController extends Controller
         $libro->edicion = $request->edicion;
         $libro->anio_publicacion = $request->anio_publicacion;
         $libro->precio = $request->precio;
+        $libro->descripcion = $request->descripcion;
         $libro->categoria = $request->categoria; 
         $libro->subcategoria = $request->subcategoria;
         $libro->usuario_modificacion = Auth::id();
 
+        $aBorrar = [];   
+        $subidas = []; 
+
         if ($request->hasFile('imagen_original')) {
-            $viejo = $libro->imagen_original_public_id;
             $subida = $request->file('imagen_original')->storeOnCloudinary('libros');
+            $subidas[] = $subida->getPublicId();
+            if ($libro->imagen_original_public_id) {
+                $aBorrar[] = $libro->imagen_original_public_id;
+            }
             $libro->imagen_original = $subida->getSecurePath();
             $libro->imagen_original_public_id = $subida->getPublicId();
-            if ($viejo) {
-                Cloudinary::destroy($viejo);
-            }
         }
 
         foreach ([2, 3] as $n) {
@@ -323,26 +336,45 @@ class LibroController extends Controller
             $publicId = "{$campo}_public_id";
 
             if ($request->hasFile($campo)) {
-                if ($libro->$publicId) {
-                    Cloudinary::destroy($libro->$publicId);
-                }
                 $subida = $request->file($campo)->storeOnCloudinary('libros');
+                $subidas[] = $subida->getPublicId();
+                if ($libro->$publicId) {
+                    $aBorrar[] = $libro->$publicId;
+                }
                 $libro->$campo    = $subida->getSecurePath();
                 $libro->$publicId = $subida->getPublicId();
 
             } elseif ($request->boolean("eliminar_$campo")) {
                 if ($libro->$publicId) {
-                    Cloudinary::destroy($libro->$publicId);
+                    $aBorrar[] = $libro->$publicId;
                 }
                 $libro->$campo    = null;
                 $libro->$publicId = null;
             }
         }
-        
-        $libro->save();
+
+        try {
+            $libro->save();
+        } catch (\Throwable $error) {
+            foreach ($subidas as $id) {
+                try {
+                    Cloudinary::destroy($id);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+            throw $error;
+        }
+
+        foreach ($aBorrar as $id) {
+            try {
+                Cloudinary::destroy($id);
+            } catch (\Throwable $error) {
+                report($error);
+            }
+        }
+
         return redirect()->back()->with('success', 'Libro modificado exitosamente');
-
-
     }
 
     public function delete(Libro $libro) {
@@ -361,5 +393,12 @@ class LibroController extends Controller
         return redirect()->route('libros.index')->with('success', 'Categoria reactivada correctamente');
     }
 
+    private function limpiarDescripcion(Request $request): void{
+        if ($request->filled('descripcion')) {
+            $descripcion = str_replace(["\r\n", "\r"], "\n", $request->descripcion);
+            $descripcion = preg_replace("/\n{3,}/", "\n\n", $descripcion);
+            $request->merge(['descripcion' => trim($descripcion)]);
+        }
+    }
 
 }

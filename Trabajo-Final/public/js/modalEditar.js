@@ -57,13 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    $(document).on('change', '#modalEditarLibro input[type="file"]', function () {
-        const file = this.files[0];
-        const $img = $(this).closest('.form-group').find('img[data-preview]');
-        if (file && $img.length) {
-            $img.attr('src', URL.createObjectURL(file)).show();
-        }
-    });
+ 
 
 
     const modalEditarLibro = document.getElementById('modalEditarLibro');

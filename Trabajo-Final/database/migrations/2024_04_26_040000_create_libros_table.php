@@ -31,6 +31,7 @@ return new class extends Migration
             $table->integer('edicion');
             $table->year('anio_publicacion');
             $table->decimal('precio',12,2);
+            $table->text('descripcion')->nullable();
 
             $table->unsignedBigInteger('categoria');
             $table->foreign('categoria')->references('id')->on('categorias');
