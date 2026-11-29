@@ -18,7 +18,7 @@ export const BotonDeseado = ({ libro }) => {
 
 		if (!usuario) {
 			mostrarToast('Inicie sesión para guardar libros en su lista de deseados.');
-			navigate('/login', { state: { desde: location.pathname } });
+			navigate('/login', { state: { desde: location.pathname + location.search } });
 			return;
 		}
 

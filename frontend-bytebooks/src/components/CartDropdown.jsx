@@ -71,7 +71,7 @@ export const CartDropdown = ({ carrito, onCerrar }) => {
 
 		if (!usuario) {
 			onCerrar?.();
-			navigate('/login', { state: { desde: location.pathname, motivo: 'checkout' } });
+			navigate('/login', { state: { desde: location.pathname + location.search, motivo: 'checkout' } });
 			return;
 		}
 
