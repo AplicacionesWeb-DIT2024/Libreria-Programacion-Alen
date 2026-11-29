@@ -99,6 +99,9 @@
 	margin-top: 16px;
 	padding-top: 16px;
 	border-top: 1px solid var(--border);
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
 }
 
 .pedido-items {
@@ -145,7 +148,6 @@
 }
 
 .seguimiento {
-	margin-bottom: 20px;
 	padding: 18px;
 	background: var(--bg);
 	border-radius: var(--radius-sm);
@@ -412,4 +414,18 @@
 	.pedidos-filtro:last-child {
 		grid-column: 1 / -1;
 	}
+}
+
+.pedido-bloque {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.pedido-subtitulo {
+	font-size: 13px;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--brand-700);
 }
