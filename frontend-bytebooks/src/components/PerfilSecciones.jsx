@@ -255,7 +255,7 @@ export const SeccionCuenta = ({ perfil, onGuardado, onCambios }) => {
 	const enviar = (e) => {
 		e.preventDefault();
 		guardar({
-			mensajeOk: 'Los datos de su cuenta se guardaron.',
+			mensajeOk: 'Los datos de su cuenta se han guardado correctamente.',
 			enviar: async (token) => {
 				const { user } = await editarPerfilApi(
 					{ username: limpiar(datos.username), email: String(datos.email).trim().toLowerCase() },
@@ -307,7 +307,7 @@ export const SeccionDomicilio = ({ perfil, onGuardado, onCambios }) => {
 	const enviar = (e) => {
 		e.preventDefault();
 		guardar({
-			mensajeOk: 'Su domicilio se guardó.',
+			mensajeOk: 'Su domicilio se ha guardado correctamente.',
 			enviar: async (token) => {
 				const cuerpo = Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, limpiar(v)]));
 				const { user } = await editarPerfilApi(cuerpo, token);
