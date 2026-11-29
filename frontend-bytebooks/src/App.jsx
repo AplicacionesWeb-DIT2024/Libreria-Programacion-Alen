@@ -24,7 +24,7 @@ const SoloInvitados = ({ children }) => {
 const RequiereSesion = ({ children }) => {
 	const { usuario } = useAuth();
 	const location = useLocation();
-	if (!usuario) return <Navigate to='/login' replace state={{ desde: location.pathname }} />;
+	if (!usuario) return <Navigate to='/login' replace state={{ desde: location.pathname + location.search }} />;
 	return children;
 };
 

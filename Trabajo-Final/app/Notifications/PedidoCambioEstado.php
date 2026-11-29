@@ -7,6 +7,7 @@ use App\Models\Factura;
 use Illuminate\Notifications\Notification;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class PedidoCambioEstado extends Notification
 {
@@ -28,7 +29,7 @@ class PedidoCambioEstado extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', WebPushChannel::class];
+        return ['database', WebPushChannel::class, 'mail'];
     }
 
     private function contenido(): array
@@ -61,5 +62,29 @@ class PedidoCambioEstado extends Notification
             ->tag('pedido-' . $this->factura->id)   
             ->data(['url' => $datos['url']])
             ->options(['TTL' => 60 * 60 * 24]);     
+    }
+
+
+    public function toMail(object $notifiable): MailMessage{
+        $datos = $this->contenido();
+        $factura = $this->factura->loadMissing('detalles.datosLibro');
+
+        $url = rtrim(config('app.frontend_url'), '/') . $datos['url'];  
+
+        $mail = (new MailMessage)
+            ->subject($datos['titulo'] . ' · ByteBooks')
+            ->greeting('Hola, ' . $notifiable->name . ':')
+            ->line($datos['mensaje'])
+            ->line('**Pedido del ' . $factura->created_at->format('d/m/Y') . '**');
+
+        foreach ($factura->detalles as $detalle) {
+            $mail->line('• ' . $detalle->cantidad . ' × ' . ($detalle->datosLibro?->nombre ?? 'Libro'));
+        }
+
+        return $mail
+            ->line('**Total: $' . number_format($factura->precioTotal, 2, ',', '.') . '**')
+            ->action('Ver el detalle y el seguimiento', $url)
+            ->line('Gracias por comprar en ByteBooks.')
+            ->salutation('Saludos, el equipo de ByteBooks');
     }
 }
