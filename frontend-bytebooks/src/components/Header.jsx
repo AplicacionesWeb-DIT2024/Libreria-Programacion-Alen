@@ -96,6 +96,8 @@ export const Header = ({ carrito }) => {
 								className='user-btn'
 								onClick={() => setMenuUsuario((v) => !v)}
 								aria-expanded={menuUsuario}
+								aria-haspopup='true'
+								aria-label={`Menú de la cuenta de ${usuario.nombre}`}
 							>
 								<span className='avatar'>
 									{foto && !fotoRota ? (
