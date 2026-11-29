@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Libro extends Model
 {
@@ -46,6 +47,24 @@ class Libro extends Model
     public function usuarioModificacion()
     {
         return $this->belongsTo(User::class, 'usuario_modificacion');
+    }
+
+    public function deseadoPor(){
+        return $this->belongsToMany(User::class, 'lista_deseados', 'libro_id', 'user_id')->withTimestamps();
+    }
+
+
+     public function scopeVisibles(Builder $query): Builder{
+        $activo = fn ($q) => $q->where('activo', true);
+
+        return $query
+            ->where('libros.activo', true)
+            ->whereHas('categoria_perteneciente', $activo)
+            ->whereHas('subcategoria_perteneciente', $activo)
+            ->whereHas('editorial_perteneciente', $activo)
+            ->whereHas('autor_origen', $activo)
+            ->where(fn ($q) => $q->whereNull('autor2')->orWhereHas('autor_secundario', $activo))
+            ->where(fn ($q) => $q->whereNull('autor3')->orWhereHas('autor_secundario2', $activo));
     }
 
     public function pais_de_impresion() {

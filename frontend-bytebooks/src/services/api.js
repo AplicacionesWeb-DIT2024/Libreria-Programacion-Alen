@@ -100,3 +100,16 @@ export const editarPerfilApi = (datos, token) => request('/perfil/editar', { met
 export const cambiarPasswordApi = (datos, token) => request('/perfil/password', { method: 'PUT', body: datos, token });
 
 export const getLibroApi = (id, signal) => request(`/libros/${id}`, { signal });
+
+
+export const getNotificacionesApi = (token, signal) => request('/notificaciones', { token, signal });
+
+export const marcarNotificacionApi = (id, token) => request(`/notificaciones/${id}/leida`, { method: 'PATCH', token });
+
+export const marcarTodasNotificacionesApi = (token) => request('/notificaciones/leidas', { method: 'PATCH', token });
+
+export const suscribirPushApi = (suscripcion, token) =>
+	request('/notificaciones/suscripcion', { method: 'POST', body: suscripcion, token });
+
+export const desuscribirPushApi = (endpoint, token) =>
+	request('/notificaciones/desuscripcion', { method: 'DELETE', body: { endpoint }, token });

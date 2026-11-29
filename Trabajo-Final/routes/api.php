@@ -9,6 +9,7 @@ use App\Http\Controllers\ListaDeseadosController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\NotificacionController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -31,6 +32,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('perfil/editar', [AuthApiController::class, 'editarApi']);
     Route::put('perfil/password', [AuthApiController::class, 'cambiarPasswordApi'])->middleware('throttle:5,1');
     Route::get('perfil', [AuthApiController::class, 'perfilApi']);
+    Route::get('notificaciones', [NotificacionController::class, 'index']);
+    Route::patch('notificaciones/leidas', [NotificacionController::class, 'marcarTodas']);
+    Route::patch('notificaciones/{id}/leida', [NotificacionController::class, 'marcarLeida']);
+    Route::post('notificaciones/suscripcion', [NotificacionController::class, 'suscribir']);
+    Route::delete('notificaciones/desuscripcion', [NotificacionController::class, 'desuscribir']);
 });
 
 

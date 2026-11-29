@@ -429,3 +429,8 @@
 	letter-spacing: 0.05em;
 	color: var(--brand-700);
 }
+
+.pedido-destacado {
+	border-color: var(--brand);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}

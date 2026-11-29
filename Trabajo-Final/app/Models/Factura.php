@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\EstadoFactura;
 use Illuminate\Support\Facades\DB;
+use App\Notifications\PedidoCambioEstado;
 
 class Factura extends Model
 {
@@ -33,6 +34,7 @@ class Factura extends Model
 
             return true;
         });
+        
     }
 
 
@@ -42,6 +44,20 @@ class Factura extends Model
             'estado' => $estado,
             'user_id' => $usuarioId,
         ]);
+        DB::afterCommit(fn () => $this->notificarCliente($estado));
+    }
+
+
+    private function notificarCliente(EstadoFactura $estado): void{
+        if (!PedidoCambioEstado::textos($estado)) {
+            return;
+        }
+
+        try {
+            $this->usuarioCliente?->notify(new PedidoCambioEstado($this, $estado));
+        } catch (\Throwable $error) {
+            report($error);  
+        }
     }
 
 

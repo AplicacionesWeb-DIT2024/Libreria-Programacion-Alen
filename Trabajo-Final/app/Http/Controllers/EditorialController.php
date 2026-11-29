@@ -7,7 +7,8 @@ use App\Models\Pais;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-
+use App\Models\Libro;
+use App\Services\AvisoLibros;
 
 class EditorialController extends Controller
 {
@@ -116,9 +117,11 @@ class EditorialController extends Controller
 
     public function activar(Editorial $editorial)
     {
+        $ocultos = AvisoLibros::ocultosConStock(Libro::where('editorial', $editorial->id));
         $editorial->activo = true;
         $editorial->usuario_modificacion = Auth::id();
         $editorial->save();
+        AvisoLibros::avisarLosQueVolvieron($ocultos);
 
         return redirect()->route('editoriales.index')->with('success', 'Editorial reactivada correctamente');
     }

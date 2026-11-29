@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 use App\Models\Subcategoria;
 use App\Models\Categoria;
-
-
+use App\Models\Libro;
+use App\Services\AvisoLibros;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -103,10 +103,11 @@ class SubcategoriaController extends Controller
 
     public function activar(Subcategoria $subcategoria)
     {
+        $ocultos = AvisoLibros::ocultosConStock(Libro::where('subcategoria', $subcategoria->id));
         $subcategoria->activo = true;
         $subcategoria->usuario_modificacion = Auth::id();
         $subcategoria->save();
-
+        AvisoLibros::avisarLosQueVolvieron($ocultos);
         return redirect()->route('subcategorias.index')->with('success', 'Subcategoria reactivada correctamente');
     }
 

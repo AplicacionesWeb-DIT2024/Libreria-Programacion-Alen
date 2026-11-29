@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { Link, useSearchParams} from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
 import { getPedidosApi } from '../services/api';
@@ -79,12 +79,22 @@ const PagarPendiente = ({ pedido }) => {
 };
 
 const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
-	const [abierto, setAbierto] = useState(false);
+	const [params] = useSearchParams();
+	const destacado = params.get('pedido') === String(pedido.id); 
+	const [abierto, setAbierto] = useState(destacado);
+	const ref = useRef(null);
 	const puedePagar = pedido.estado === 'Pendiente' && pedidoPendiente?.id === pedido.id;
 	const categorias = categoriasDe(pedido);
 
+	useEffect(() => {
+		if (!destacado) return;
+		setAbierto(true);
+		const id = requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+		return () => cancelAnimationFrame(id);
+	}, [destacado]);
+
 	return (
-		<li className='pedido'>
+		<li className={`pedido ${destacado ? 'pedido-destacado' : ''}`} ref={ref}>
 			<div className='pedido-resumen'>
 				<div className='pedido-datos'>
 					<h2 className='pedido-numero'>Pedido #{pedido.id}</h2>
@@ -158,6 +168,8 @@ export const MisPedidos = ({ carrito }) => {
 	const [cargando, setCargando] = useState(true);
 	const [error, setError] = useState('');
 	const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+	const [params] = useSearchParams();
+	const pedidoBuscado = params.get('pedido');
 
 	const categorias = useMemo(
 		() => [...new Set(pedidos.flatMap(categoriasDe))].sort((a, b) => a.localeCompare(b, 'es')),
@@ -165,6 +177,13 @@ export const MisPedidos = ({ carrito }) => {
 	);
 
 	const visibles = useMemo(() => filtrarPedidos(pedidos, filtros), [pedidos, filtros]);
+
+	useEffect(() => {
+		if (!pedidoBuscado || cargando) return;
+		const existe = pedidos.some((p) => String(p.id) === pedidoBuscado);
+		const seVe = visibles.some((p) => String(p.id) === pedidoBuscado);
+		if (existe && !seVe) setFiltros(FILTROS_INICIALES);
+	}, [pedidoBuscado, cargando, pedidos, visibles]);
 
 	const setFiltro = (clave, valor) => setFiltros((f) => ({ ...f, [clave]: valor }));
 	const limpiar = () => setFiltros(FILTROS_INICIALES);

@@ -7,7 +7,8 @@ use App\Models\Pais;
 use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Validation\Rule;
-
+use App\Models\Libro;
+use App\Services\AvisoLibros;
 
 use Illuminate\Http\Request;
 
@@ -164,9 +165,15 @@ class AutorController extends Controller
 
     public function activar(Autor $autor)
     {
+        $ocultos = AvisoLibros::ocultosConStock(
+            Libro::where(fn ($q) => $q->where('autor', $autor->id)
+                ->orWhere('autor2', $autor->id)
+                ->orWhere('autor3', $autor->id))
+        );
         $autor->activo = true;
         $autor->usuario_modificacion = Auth::id();
         $autor->save();
+        AvisoLibros::avisarLosQueVolvieron($ocultos);
 
         return redirect()->route('autores.index')->with('success', 'Autor reactivado correctamente');
     }

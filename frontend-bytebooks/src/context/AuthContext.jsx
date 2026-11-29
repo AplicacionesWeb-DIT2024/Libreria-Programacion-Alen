@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { loginApi, logoutApi, registroApi } from '../services/api';
+import { quitarPushDeEsteDispositivo } from '../utils/Push';
 
 const CLAVE = 'bytebooks-sesion';
 const AuthContext = createContext(null);
@@ -61,10 +62,13 @@ export const AuthProvider = ({ children }) => {
 
 		const minimo = esperar(600);
 
-		const avisarServidor = token
-			? Promise.race([logoutApi(token).catch(() => {}), esperar(5000)])
-			: null;
-
+		const avisarServidor = token ? Promise.race([
+					quitarPushDeEsteDispositivo(token)
+						.catch(() => {})
+						.then(() => logoutApi(token))
+						.catch(() => {}),
+					esperar(5000),
+		]) : null;
 		await Promise.all([minimo, avisarServidor]);
 		guardarSesion(null);
 		setSesion(null);
