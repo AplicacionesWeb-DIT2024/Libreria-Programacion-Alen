@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +10,55 @@ import './MisPedidos.css';
 
 const formatearFecha = (fecha = '') => fecha.split('-').reverse().join('/');
 
+
+const PERIODOS = [
+	{ valor: '', texto: 'Todos', chip: null },
+	{ valor: '7', texto: 'Últimos 7 días', chip: 'Últimos 7 días' },
+	{ valor: '30', texto: 'Último mes', chip: 'Último mes' },
+];
+
+const ORDENES = [
+	{ valor: 'recientes', texto: 'Más recientes' },
+	{ valor: 'antiguos', texto: 'Más antiguos' },
+];
+
+const FILTROS_INICIALES = { periodo: '', categoria: '', orden: 'recientes' };
+
+const fechaDesde = (dias) => {
+	const d = new Date();
+	d.setDate(d.getDate() - (Number(dias) - 1));
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const categoriasDe = (pedido) => [...new Set(pedido.items.map((i) => i.categoria).filter(Boolean))];
+
+const momento = (pedido) => `${pedido.fecha ?? ''} ${pedido.hora ?? ''}`;
+
+const filtrarPedidos = (pedidos, { periodo, categoria, orden }) => {
+	const desde = periodo ? fechaDesde(periodo) : null;
+
+	const filtrados = pedidos.filter(
+		(p) => (!desde || (p.fecha ?? '') >= desde) && (!categoria || categoriasDe(p).includes(categoria)),
+	);
+
+	return filtrados.sort((a, b) => {
+		const comparacion = momento(a).localeCompare(momento(b)) || a.id - b.id;
+		return orden === 'antiguos' ? comparacion : -comparacion;
+	});
+};
+
+const Filtro = ({ id, etiqueta, valor, onChange, children }) => (
+	<div className='pedidos-filtro'>
+		<label htmlFor={id}>{etiqueta}</label>
+		<div className='select-wrap'>
+			<select id={id} value={valor} onChange={(e) => onChange(e.target.value)}>
+				{children}
+			</select>
+			<Icon name='chevronDown' size={16} className='select-arrow' />
+		</div>
+	</div>
+);
+
 const CLASE_ESTADO = {
 	Pendiente: 'estado-pendiente',
 	Aceptada: 'estado-proceso',
@@ -20,7 +69,6 @@ const CLASE_ESTADO = {
 	Cancelada: 'estado-cancelado',
 };
 
-// Botón para pagar un pedido pendiente (solo si es el que tiene el carrito, con link vigente)
 const PagarPendiente = ({ pedido }) => {
 	const tiempo = useCuentaRegresiva(pedido.venceEn);
 	return (
@@ -33,6 +81,7 @@ const PagarPendiente = ({ pedido }) => {
 const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
 	const [abierto, setAbierto] = useState(false);
 	const puedePagar = pedido.estado === 'Pendiente' && pedidoPendiente?.id === pedido.id;
+	const categorias = categoriasDe(pedido);
 
 	return (
 		<li className='pedido'>
@@ -49,6 +98,8 @@ const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
 
 				<strong className='pedido-total'>{formatearPrecio(pedido.total)}</strong>
 			</div>
+
+			{categorias.length > 0 && <p className='pedido-categorias'>{categorias.join(' · ')}</p>}
 
 			<div className='pedido-acciones'>
 				<button
@@ -101,6 +152,23 @@ export const MisPedidos = ({ carrito }) => {
 	const [pedidos, setPedidos] = useState([]);
 	const [cargando, setCargando] = useState(true);
 	const [error, setError] = useState('');
+	const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+
+	const categorias = useMemo(
+		() => [...new Set(pedidos.flatMap(categoriasDe))].sort((a, b) => a.localeCompare(b, 'es')),
+		[pedidos],
+	);
+
+	const visibles = useMemo(() => filtrarPedidos(pedidos, filtros), [pedidos, filtros]);
+
+	const setFiltro = (clave, valor) => setFiltros((f) => ({ ...f, [clave]: valor }));
+	const limpiar = () => setFiltros(FILTROS_INICIALES);
+
+	const chips = [
+		filtros.periodo && { clave: 'periodo', texto: PERIODOS.find((p) => p.valor === filtros.periodo)?.chip },
+		filtros.categoria && { clave: 'categoria', texto: filtros.categoria },
+	].filter(Boolean);
+	const hayFiltros = chips.length > 0;
 
 	const cargar = useCallback(
 		async (signal) => {
@@ -128,7 +196,13 @@ export const MisPedidos = ({ carrito }) => {
 			<div className='pedidos-head'>
 				<h1>Mis pedidos</h1>
 				{!cargando && !error && pedidos.length > 0 && (
-					<p>{pedidos.length === 1 ? '1 pedido' : `${pedidos.length} pedidos`}</p>
+					<p aria-live='polite'>
+						{hayFiltros
+							? `${visibles.length} de ${pedidos.length} pedidos`
+							: pedidos.length === 1
+								? '1 pedido'
+								: `${pedidos.length} pedidos`}
+					</p>
 				)}
 			</div>
 
@@ -160,11 +234,68 @@ export const MisPedidos = ({ carrito }) => {
 					</Link>
 				</div>
 			) : (
-				<ul className='pedidos-lista'>
-					{pedidos.map((pedido) => (
-						<TarjetaPedido key={pedido.id} pedido={pedido} pedidoPendiente={carrito.pedido} />
-					))}
-				</ul>
+				<>
+					<div className='pedidos-filtros' role='search' aria-label='Filtrar pedidos'>
+						<Filtro id='pedidos-periodo' etiqueta='Período' valor={filtros.periodo} onChange={(v) => setFiltro('periodo', v)}>
+							{PERIODOS.map((p) => (
+								<option key={p.valor} value={p.valor}>
+									{p.texto}
+								</option>
+							))}
+						</Filtro>
+						<Filtro id='pedidos-categoria' etiqueta='Categoría' valor={filtros.categoria} onChange={(v) => setFiltro('categoria', v)}>
+							<option value=''>Todas las categorías</option>
+							{categorias.map((c) => (
+								<option key={c} value={c}>
+									{c}
+								</option>
+							))}
+						</Filtro>
+						<Filtro id='pedidos-orden' etiqueta='Ordenar por' valor={filtros.orden} onChange={(v) => setFiltro('orden', v)}>
+							{ORDENES.map((o) => (
+								<option key={o.valor} value={o.valor}>
+									{o.texto}
+								</option>
+							))}
+						</Filtro>
+					</div>
+
+					{hayFiltros && (
+						<div className='pedidos-chips'>
+							{chips.map((c) => (
+								<button
+									key={c.clave}
+									type='button'
+									className='chip'
+									onClick={() => setFiltro(c.clave, '')}
+									aria-label={`Quitar filtro: ${c.texto}`}
+								>
+									{c.texto} ✕
+								</button>
+							))}
+							<button type='button' className='pedidos-limpiar' onClick={limpiar}>
+								Limpiar filtros
+							</button>
+						</div>
+					)}
+
+					{visibles.length === 0 ? (
+						<div className='state'>
+							<Icon name='filter' size={48} strokeWidth={1.2} />
+							<h3>No hay pedidos con estos filtros</h3>
+							<p>Pruebe con otro período u otra categoría.</p>
+							<button type='button' className='btn btn-ghost' onClick={limpiar}>
+								Limpiar filtros
+							</button>
+						</div>
+					) : (
+						<ul className='pedidos-lista'>
+							{visibles.map((pedido) => (
+								<TarjetaPedido key={pedido.id} pedido={pedido} pedidoPendiente={carrito.pedido} />
+							))}
+						</ul>
+					)}
+				</>
 			)}
 		</main>
 	);
