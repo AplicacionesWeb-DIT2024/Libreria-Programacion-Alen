@@ -41,9 +41,37 @@ class LibroController extends Controller
 
 
     public function index_api() {
+        $libros = $this->librosVisibles()
+            ->orderBy('nombre', 'asc')
+            ->get()
+            ->map(fn (Libro $libro) => $this->formatoTienda($libro));
+
+        return response()->json($libros, 200);
+
+    }
+
+
+    public function show_api(int $libro){
+        $encontrado = $this->librosVisibles()->find($libro);
+
+        if (!$encontrado) {
+            return response()->json(['message' => 'Libro no encontrado.'], 404);
+        }
+
+        return response()->json(array_merge($this->formatoTienda($encontrado), [
+            'descripcion'    => $encontrado->descripcion,
+            'autores'        => $encontrado->getAutores(),
+            'idioma_nombre'  => config("languages.{$encontrado->idioma}", $encontrado->idioma),
+            'pais_origen'    => $encontrado->pais_origen,
+            'pais_impresion' => $encontrado->pais_impresion,
+        ]));
+    }
+
+
+    private function librosVisibles(){
         $activo = fn ($query) => $query->where('activo', true);
 
-        $libros = Libro::query()
+        return Libro::query()
             ->where('activo', true)
             ->whereHas('categoria_perteneciente', $activo)
             ->whereHas('subcategoria_perteneciente', $activo)
@@ -58,41 +86,28 @@ class LibroController extends Controller
                 'autor_origen',
                 'autor_secundario',
                 'autor_secundario2',
-            ])
-            ->orderBy('nombre', 'asc')
-            ->get()
-            ->map(fn (Libro $libro) => [
-                'id'                  => $libro->id,
-                'nombre'              => $libro->nombre,
-                'idioma'              => $libro->idioma,
-                'stock'               => (int) $libro->stock,
-                'sin_stock'           => $libro->stock <= 0,
-                'edicion'             => $libro->edicion,
-                'anio_publicacion'    => $libro->anio_publicacion,
-                'precio'              => (float) $libro->precio,
-                'categoria'           => $libro->categoria_perteneciente->nombre,
-                'subcategoria'        => $libro->subcategoria_perteneciente->nombre,
-                'editorial'           => $libro->editorial_perteneciente->nombre,
-                'autor'               => implode(', ', $libro->getAutores()),
-                'imagen_original'     => $libro->imagen_original,
-                'imagen_referencia_2' => $libro->imagen_referencia_2,
-                'imagen_referencia_3' => $libro->imagen_referencia_3,
             ]);
-        return response()->json($libros, 200);
-
     }
 
-
-    public function show_api(Request $request) {
-        $libro = Libro::where ('id', $request->id) -> first();
-        if ($libro) {
-            return response()->json($libro, 200);
-        }
-        else {
-            return response()->json(['message' => 'libro no encontrado'], 404);
-
-        }
-
+    private function formatoTienda(Libro $libro): array
+    {
+        return [
+            'id'                  => $libro->id,
+            'nombre'              => $libro->nombre,
+            'idioma'              => $libro->idioma,
+            'stock'               => (int) $libro->stock,
+            'sin_stock'           => $libro->stock <= 0,
+            'edicion'             => $libro->edicion,
+            'anio_publicacion'    => $libro->anio_publicacion,
+            'precio'              => (float) $libro->precio,
+            'categoria'           => $libro->categoria_perteneciente->nombre,
+            'subcategoria'        => $libro->subcategoria_perteneciente->nombre,
+            'editorial'           => $libro->editorial_perteneciente->nombre,
+            'autor'               => implode(', ', $libro->getAutores()),
+            'imagen_original'     => $libro->imagen_original,
+            'imagen_referencia_2' => $libro->imagen_referencia_2,
+            'imagen_referencia_3' => $libro->imagen_referencia_3,
+        ];
     }
 
     public function store(Request $request) {

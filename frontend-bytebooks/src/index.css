@@ -1180,3 +1180,31 @@ a {
 .password-input input::-ms-clear {
 	display: none;
 }
+
+
+.card-media-link {
+	cursor: pointer;
+}
+
+.card-title-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.card-title-link:hover {
+	color: var(--brand-700);
+	text-decoration: underline;
+}
+
+.card-ver-detalle {
+	align-self: center;
+	margin-top: 10px;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--brand-700);
+	text-underline-offset: 3px;
+}
+
+.card-ver-detalle:hover {
+	color: var(--brand);
+}

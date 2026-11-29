@@ -98,3 +98,5 @@ export const getPerfilApi = (token, signal) => request('/perfil', { token, signa
 export const editarPerfilApi = (datos, token) => request('/perfil/editar', { method: 'POST', body: datos, token });
 
 export const cambiarPasswordApi = (datos, token) => request('/perfil/password', { method: 'PUT', body: datos, token });
+
+export const getLibroApi = (id, signal) => request(`/libros/${id}`, { signal });

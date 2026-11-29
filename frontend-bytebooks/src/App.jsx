@@ -11,6 +11,7 @@ import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
 import { MisPedidos } from './pages/MisPedidos';
 import { Perfil } from './pages/Perfil';
+import { LibroDetalle } from './pages/LibroDetalle';
 
 const SoloInvitados = ({ children }) => {
 	const { usuario } = useAuth();
@@ -132,6 +133,11 @@ function App() {
 						<RequiereSesion>
 							<Perfil />
 						</RequiereSesion>
+					} 
+				/>
+				<Route path='/libro/:id' 
+					element={
+						<LibroDetalle carrito={carrito} />
 					} 
 				/>
 				<Route path='*' element={<Navigate to='/' replace />} />
