@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { useDeseados } from '../context/ListaDeseadosContext';
 import { CartDropdown } from './CartDropdown';
 import { Icon } from './Icon';
+import { fotoAvatar, inicialesDe } from '../utils/avatar';
 import './Header.css';
 
 const useCerrarAlSalir = (abierto, cerrar) => {
@@ -32,15 +33,6 @@ const useCerrarAlSalir = (abierto, cerrar) => {
 	return ref;
 };
 
-const fotoAvatar = (url, tam = 96) =>
-	url?.includes('/upload/') ? url.replace('/upload/', `/upload/w_${tam},h_${tam},c_fill,g_face,f_auto,q_auto/`) : url;
-
-const iniciales = (nombre = '') =>
-	nombre
-		.split(' ')
-		.slice(0, 2)
-		.map((p) => p[0]?.toUpperCase())
-		.join('');
 
 export const Header = ({ carrito }) => {
 	const { usuario, logout } = useAuth();
@@ -103,7 +95,7 @@ export const Header = ({ carrito }) => {
 									{foto && !fotoRota ? (
 										<img src={fotoAvatar(foto)} alt='' onError={() => setFotoRota(true)} />
 									) : (
-										iniciales(usuario.nombre)
+										inicialesDe(usuario.nombre)
 									)}
 								</span>
 								<span className='user-name'>{usuario.nombre}</span>
@@ -115,6 +107,9 @@ export const Header = ({ carrito }) => {
 										<strong>{usuario.nombre}</strong>
 										<span>{usuario.email}</span>
 									</div>
+									<Link to='/perfil' className='user-menu-link' onClick={() => setMenuUsuario(false)}>
+										<Icon name='userCircle' size={18} /> Ver perfil
+									</Link>
 									<Link to='/mis-pedidos' className='user-menu-link' onClick={() => setMenuUsuario(false)}>
 										<Icon name='cart' size={18} /> Mis pedidos
 									</Link>

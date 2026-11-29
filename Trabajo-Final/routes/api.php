@@ -30,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('listaPedidos', [FacturaController::class, 'index_api']);
     Route::post('perfil/editar', [AuthApiController::class, 'editarApi']);
     Route::put('perfil/password', [AuthApiController::class, 'cambiarPasswordApi'])->middleware('throttle:5,1');
+    Route::get('perfil', [AuthApiController::class, 'perfilApi']);
 });
 
 

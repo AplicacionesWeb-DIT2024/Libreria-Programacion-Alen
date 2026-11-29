@@ -47,6 +47,15 @@ export const AuthProvider = ({ children }) => {
 
 	const registrar = async (datos) => iniciar(await registroApi(datos));
 
+	const actualizarUsuario = (user) => {
+		setSesion((actual) => {
+			if (!actual) return actual;
+			const nueva = aSesion({ token: actual.token, user });
+			guardarSesion(nueva);
+			return nueva;
+		});
+	};
+
 	const logout = async () => {
 		const token = sesion?.token;
 
@@ -63,7 +72,7 @@ export const AuthProvider = ({ children }) => {
 
 	return (
 		<AuthContext.Provider
-			value={{ usuario: sesion?.usuario ?? null, token: sesion?.token ?? null, login, registrar, logout }}
+			value={{ usuario: sesion?.usuario ?? null, token: sesion?.token ?? null, login, registrar, logout, actualizarUsuario }}
 		>
 			{children}
 		</AuthContext.Provider>
