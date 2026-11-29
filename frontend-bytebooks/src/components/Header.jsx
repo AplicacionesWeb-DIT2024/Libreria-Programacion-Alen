@@ -32,6 +32,9 @@ const useCerrarAlSalir = (abierto, cerrar) => {
 	return ref;
 };
 
+const fotoAvatar = (url, tam = 96) =>
+	url?.includes('/upload/') ? url.replace('/upload/', `/upload/w_${tam},h_${tam},c_fill,g_face,f_auto,q_auto/`) : url;
+
 const iniciales = (nombre = '') =>
 	nombre
 		.split(' ')
@@ -46,8 +49,12 @@ export const Header = ({ carrito }) => {
 	const [carritoAbierto, setCarritoAbierto] = useState(false);
 	const [menuUsuario, setMenuUsuario] = useState(false);
 	const [cerrando, setCerrando] = useState(false);
+	const foto = usuario?.cliente?.foto_perfil ?? null;
+	const [fotoRota, setFotoRota] = useState(false);
 	const refCarrito = useCerrarAlSalir(carritoAbierto, () => setCarritoAbierto(false));
 	const refUsuario = useCerrarAlSalir(menuUsuario && !cerrando, () => setMenuUsuario(false));
+
+	useEffect(() => setFotoRota(false), [foto]);
 
 	const cerrarSesion = async () => {
 		setCerrando(true);
@@ -90,7 +97,13 @@ export const Header = ({ carrito }) => {
 								onClick={() => setMenuUsuario((v) => !v)}
 								aria-expanded={menuUsuario}
 							>
-								<span className='avatar'>{iniciales(usuario.nombre)}</span>
+								<span className='avatar'>
+									{foto && !fotoRota ? (
+										<img src={fotoAvatar(foto)} alt='' onError={() => setFotoRota(true)} />
+									) : (
+										iniciales(usuario.nombre)
+									)}
+								</span>
 								<span className='user-name'>{usuario.nombre}</span>
 								<Icon name='chevronDown' size={16} />
 							</button>
