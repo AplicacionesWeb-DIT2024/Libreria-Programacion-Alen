@@ -34,8 +34,7 @@ class EstadisticasController extends Controller
 
         return response()->json([
             'total'          => $porEstado->sum(),
-            'aceptadas'      => $n(EstadoFactura::Aceptada) + $n(EstadoFactura::EnPreparacion)
-             + $n(EstadoFactura::EnDistribucion) + $n(EstadoFactura::RecibidoDomicilio),
+            'aceptadas'      => collect(EstadoFactura::pagados())->sum(fn ($e) => $n($e)),
             'pendientes'     => $n(EstadoFactura::Pendiente),
             'canceladas'     => $n(EstadoFactura::Cancelada),
             'rechazadas'     => $n(EstadoFactura::Rechazada),
@@ -54,9 +53,9 @@ class EstadisticasController extends Controller
             'anio'   => now()->startOfYear()->subYears(4),
         };
 
-        $facturas = Factura::where('estado', EstadoFactura::pagados())
-            ->where('fecha', '>=', $desde->toDateString())
-            ->get(['fecha', 'precioTotal']);
+        $facturas = Factura::whereIn('estado', EstadoFactura::pagados())
+                    ->where('fecha', '>=', $desde->toDateString())
+                    ->get(['fecha', 'precioTotal']);
 
         $clave = fn (Carbon $f) => match ($periodo) {
             'semana' => $f->copy()->startOfWeek()->format('Y-m-d'),
@@ -128,9 +127,9 @@ class EstadisticasController extends Controller
     private function detallesAceptados(Carbon $desde, Carbon $hasta)
     {
         return DB::table('detalle_facturas as d')
-            ->join('facturas as f', 'f.id', '=', 'd.factura')
-            ->where('f.estado', EstadoFactura::pagados())
-            ->whereBetween('f.fecha', [$desde->toDateString(), $hasta->toDateString()]);
+                ->join('facturas as f', 'f.id', '=', 'd.factura')
+                ->whereIn('f.estado', EstadoFactura::pagados())
+                ->whereBetween('f.fecha', [$desde->toDateString(), $hasta->toDateString()]);
     }
 
      private function rango(?string $periodo): array{

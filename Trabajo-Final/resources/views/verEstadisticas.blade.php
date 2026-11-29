@@ -12,7 +12,7 @@
 <div class="row g-3 mb-4">
     @foreach ([
         ['total', 'Pedidos totales', 'primary'],
-        ['aceptadas', 'Completados', 'success'],
+        ['aceptadas', 'Confirmados', 'success'],
         ['pendientes', 'Pendientes', 'warning'],
         ['canceladas', 'Cancelados', 'secondary'],
         ['rechazadas', 'Rechazados', 'danger'],

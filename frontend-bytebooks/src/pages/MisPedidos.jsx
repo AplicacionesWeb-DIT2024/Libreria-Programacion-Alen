@@ -153,7 +153,7 @@ export const MisPedidos = ({ carrito }) => {
 			) : pedidos.length === 0 ? (
 				<div className='state'>
 					<Icon name='cart' size={48} strokeWidth={1.2} />
-					<h3>Todavía no hizo pedidos</h3>
+					<h3>Todavía no realizó pedidos</h3>
 					<p>Cuando compre un libro, va a poder seguir su pedido desde acá.</p>
 					<Link to='/' className='btn btn-primary'>
 						Ir a la tienda
