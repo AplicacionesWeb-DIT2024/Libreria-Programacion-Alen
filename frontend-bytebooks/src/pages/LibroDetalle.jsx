@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getLibroApi } from '../services/api';
 import { Icon } from '../components/Icon';
 import { BotonDeseado } from '../components/BotonDeseado';
+import { GaleriaLibro } from '../components/GaleriaLibro';
 import { formatearPrecio, normalizarLibro } from '../utils/libros';
 import './LibroDetalle.css';
 
@@ -11,43 +12,6 @@ const textoStock = (stock) => (stock === 1 ? 'Queda 1 disponible' : `Quedan ${st
 const claseStock = (stock) => (stock === 1 ? 'card-stock-ultimo' : stock <= POCO_STOCK ? 'card-stock-poco' : '');
 
 const unirConY = (lista) => (lista.length <= 1 ? lista[0] ?? '' : `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}`);
-
-
-const Galeria = ({ imagenes, nombre, children }) => {
-	const [actual, setActual] = useState(0);
-
-	return (
-		<div className='detalle-galeria'>
-			<div className='detalle-imagen'>
-				{imagenes.length > 0 ? (
-					<img src={imagenes[actual]} alt={`${nombre}, imagen ${actual + 1} de ${imagenes.length}`} />
-				) : (
-					<span className='detalle-sin-imagen'>
-						<Icon name='book' size={56} strokeWidth={1.2} />
-					</span>
-				)}
-				{children}
-			</div>
-
-			{imagenes.length > 1 && (
-				<div className='detalle-miniaturas'>
-					{imagenes.map((url, i) => (
-						<button
-							key={url}
-							type='button'
-							className={`detalle-miniatura ${i === actual ? 'activa' : ''}`}
-							onClick={() => setActual(i)}
-							aria-label={`Ver imagen ${i + 1}`}
-							aria-current={i === actual ? 'true' : undefined}
-						>
-							<img src={url} alt='' loading='lazy' />
-						</button>
-					))}
-				</div>
-			)}
-		</div>
-	);
-};
 
 
 const Pestanias = ({ pestanias }) => {
@@ -105,7 +69,7 @@ export const LibroDetalle = ({ carrito }) => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [libro, setLibro] = useState(null);
-	const [error, setError] = useState(null);
+	const [error, setError] = useState(null); 
 	const [intento, setIntento] = useState(0);
 	const [cantidad, setCantidad] = useState(1);
 	const [recienAgregado, setRecienAgregado] = useState(false);
@@ -242,10 +206,10 @@ export const LibroDetalle = ({ carrito }) => {
 			{Volver}
 
 			<article className='detalle-principal'>
-				<Galeria imagenes={libro.imagenes ?? []} nombre={libro.nombre}>
+				<GaleriaLibro imagenes={libro.imagenes ?? []} nombre={libro.nombre}>
 					{sinStock && <span className='sello-sin-stock'>Sin stock</span>}
 					<BotonDeseado libro={libro} />
-				</Galeria>
+				</GaleriaLibro>
 
 				<div className='detalle-info'>
 					{categoria && <p className='detalle-categoria'>{categoria}</p>}
@@ -260,6 +224,14 @@ export const LibroDetalle = ({ carrito }) => {
 							<p className={`card-stock ${claseStock(stock)}`}>
 								<span className='card-stock-punto' aria-hidden='true' />
 								{textoStock(stock)}
+							</p>
+						)}
+
+						{!sinStock && enCarrito > 0 && (
+							<p className='detalle-nota'>
+								{maximo > 0
+									? `Ya tenés ${enCarrito} en el carrito.`
+									: `Ya tenés en el carrito todas las unidades disponibles (${enCarrito}).`}
 							</p>
 						)}
 
@@ -307,13 +279,6 @@ export const LibroDetalle = ({ carrito }) => {
 									{recienAgregado ? 'Agregado' : 'Agregar al carrito'}
 								</button>
 
-								{enCarrito > 0 && (
-									<p className='detalle-nota'>
-										{maximo > 0
-											? `Ya tienes ${enCarrito} en el carrito.`
-											: `Ya tienes en el carrito todas las unidades disponibles (${enCarrito}).`}
-									</p>
-								)}
 							</>
 						)}
 					</div>
