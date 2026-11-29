@@ -28,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('listaDeseados/agregarLibro/{libro}', [ListaDeseadosController::class, 'agregar']);
     Route::delete('listaDeseados/quitarLibro/{libro}', [ListaDeseadosController::class, 'quitar']);
     Route::get('listaPedidos', [FacturaController::class, 'index_api']);
+    Route::post('perfil/editar', [AuthApiController::class, 'editarApi']);
+    Route::put('perfil/password', [AuthApiController::class, 'cambiarPasswordApi'])->middleware('throttle:5,1');
 });
 
 
