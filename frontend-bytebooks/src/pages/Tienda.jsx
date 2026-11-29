@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { SplashScreen } from '../components/SplashScreen';
 import { Hero } from '../components/Hero';
 import { Filtros } from '../components/Filtros';
@@ -10,7 +11,30 @@ import { FILTROS_INICIALES, filtrarLibros, obtenerOpciones, ordenarLibros } from
 export const Tienda = ({ carrito }) => {
 	const { libros, cargando, error, reintentar } = useLibros();
 
-	const [busqueda, setBusqueda] = useState('');
+	const [params, setParams] = useSearchParams();
+	const busqueda = params.get('q') ?? '';
+	const setBusqueda = useCallback(
+		(valor) =>
+			setParams(
+				(actuales) => {
+					const nuevos = new URLSearchParams(actuales);
+					if (valor) nuevos.set('q', valor);
+					else nuevos.delete('q');
+					return nuevos;
+				},
+				{ replace: true },
+			),
+		[setParams],
+	);
+
+	const location = useLocation();
+	useEffect(() => {
+		if (!location.state?.alCatalogo) return;
+		const id = requestAnimationFrame(() =>
+			document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+		);
+		return () => cancelAnimationFrame(id);
+	}, [location.key, location.state]);
 	const [filtros, setFiltros] = useState(FILTROS_INICIALES);
 	const [orden, setOrden] = useState('relevancia');
 	const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
@@ -67,7 +91,7 @@ export const Tienda = ({ carrito }) => {
 
 			<Hero busqueda={busqueda} setBusqueda={setBusqueda} />
 
-			<main className='catalog'>
+			<main className='catalog' id='catalogo'>
 				<Filtros
 					filtros={filtros}
 					setFiltro={setFiltro}

@@ -7,6 +7,8 @@ import { CartDropdown } from './CartDropdown';
 import { Icon } from './Icon';
 import { fotoAvatar, inicialesDe } from '../utils/avatar';
 import './Header.css';
+import { BuscadorHeader } from './BuscadorHeader';
+import './BuscadorHeader.css';
 
 const useCerrarAlSalir = (abierto, cerrar) => {
 	const ref = useRef(null);
@@ -65,6 +67,9 @@ export const Header = ({ carrito }) => {
 						Byte<span>Books</span>
 					</span>
 				</Link>
+
+				<BuscadorHeader />
+
 
 				<div className='header-actions'>
 					<div className='cart-wrapper' ref={refCarrito}>
