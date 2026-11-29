@@ -13,6 +13,7 @@ use App\Models\Subcategoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use App\Services\AvisoLibros;
 
 
 class LibroController extends Controller
@@ -69,24 +70,14 @@ class LibroController extends Controller
 
 
     private function librosVisibles(){
-        $activo = fn ($query) => $query->where('activo', true);
-
-        return Libro::query()
-            ->where('activo', true)
-            ->whereHas('categoria_perteneciente', $activo)
-            ->whereHas('subcategoria_perteneciente', $activo)
-            ->whereHas('editorial_perteneciente', $activo)
-            ->whereHas('autor_origen', $activo)
-            ->where(fn ($q) => $q->whereNull('autor2')->orWhereHas('autor_secundario', $activo))
-            ->where(fn ($q) => $q->whereNull('autor3')->orWhereHas('autor_secundario2', $activo))
-            ->with([
-                'categoria_perteneciente',
-                'subcategoria_perteneciente',
-                'editorial_perteneciente',
-                'autor_origen',
-                'autor_secundario',
-                'autor_secundario2',
-            ]);
+        return Libro::visibles()->with([
+            'categoria_perteneciente',
+            'subcategoria_perteneciente',
+            'editorial_perteneciente',
+            'autor_origen',
+            'autor_secundario',
+            'autor_secundario2',
+        ]);
     }
 
     private function formatoTienda(Libro $libro): array
@@ -110,6 +101,7 @@ class LibroController extends Controller
         ];
     }
 
+    
     public function store(Request $request) {
         $this->limpiarDescripcion($request);
 
@@ -218,9 +210,9 @@ class LibroController extends Controller
 
         }
         
-
-
         $libro->save();
+
+        AvisoLibros::nuevo($libro);
 
         return redirect() ->back() -> with('success', 'Libro creado exitosamente');
     }
@@ -368,6 +360,8 @@ class LibroController extends Controller
             }
         }
 
+        $volvioStock = (int) $libro->getOriginal('stock') <= 0 && (int) $libro->stock > 0;
+
         try {
             $libro->save();
         } catch (\Throwable $error) {
@@ -388,6 +382,9 @@ class LibroController extends Controller
                 report($error);
             }
         }
+        if ($volvioStock) {
+             AvisoLibros::disponible($libro, 'stock');
+        }
 
         return redirect()->back()->with('success', 'Libro modificado exitosamente');
     }
@@ -404,6 +401,7 @@ class LibroController extends Controller
         $libro->activo = true;
         $libro->usuario_modificacion = Auth::id();
         $libro->save();
+        AvisoLibros::disponible($libro, 'activo');
 
         return redirect()->route('libros.index')->with('success', 'Categoria reactivada correctamente');
     }

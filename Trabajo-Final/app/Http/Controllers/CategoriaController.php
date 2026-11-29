@@ -6,6 +6,8 @@ use App\Models\Categoria;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Libro;
+use App\Services\AvisoLibros;
 use Illuminate\Validation\Rule;
 
 
@@ -94,9 +96,11 @@ class CategoriaController extends Controller
 
     public function activar(Categoria $categoria)
     {
+        $ocultos = AvisoLibros::ocultosConStock(Libro::where('categoria', $categoria->id));
         $categoria->activo = true;
         $categoria->usuario_modificacion = Auth::id();
         $categoria->save();
+        AvisoLibros::avisarLosQueVolvieron($ocultos);
 
         return redirect()->route('categorias.index')->with('success', 'Categoria reactivada correctamente');
     }
