@@ -1175,3 +1175,8 @@ a {
 .user-menu-link .badge {
 	margin-left: auto;
 }
+
+.password-input input::-ms-reveal,
+.password-input input::-ms-clear {
+	display: none;
+}
