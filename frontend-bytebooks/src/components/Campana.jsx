@@ -4,29 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useCerrarAlSalir } from '../hooks/useCerrarAlSalir';
 import { useNotificaciones } from '../hooks/useNotificaciones';
-import { activarPush, estaSuscripto, permisoPush, pedirAlPrimerClic, sincronizarPush } from '../utils/Push';
+import { activarPush, estaSuscripto, permisoPush, sincronizarPush } from '../utils/Push';
 import { Icon } from './Icon';
+import { ItemNotificacion } from './ItemNotificacion';
 import './Campana.css';
-
-const ICONOS = {
-	pago: { nombre: 'checkCircle', clase: 'notif-ic-ok' },
-	rechazo: { nombre: 'xCircle', clase: 'notif-ic-error' },
-	preparacion: { nombre: 'archiveBox', clase: 'notif-ic-ok' },
-	camino: { nombre: 'truck', clase: 'notif-ic-ok' },
-	entregado: { nombre: 'check', clase: 'notif-ic-ok' },
-	deseado: { nombre: 'heart', clase: 'notif-ic-deseado' },
-};
-
-const hace = (iso) => {
-	const fecha = new Date(iso);
-	const min = Math.floor((Date.now() - fecha.getTime()) / 60000);
-	if (min < 1) return 'Recién';
-	if (min < 60) return `Hace ${min} min`;
-	const horas = Math.floor(min / 60);
-	if (horas < 24) return `Hace ${horas} h`;
-	if (horas < 48) return 'Ayer';
-	return fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
-};
 
 const esIphoneSinInstalar = () =>
 	/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
@@ -99,11 +80,9 @@ export const Campana = () => {
 	const cerrar = useCallback(() => setAbierta(false), []);
 	const ref = useCerrarAlSalir(abierta, cerrar);
 	const { lista, noLeidas, cargando, recargar, marcarLeida, marcarTodas } = useNotificaciones(token);
-    const [versionPush, setVersionPush] = useState(0);
 
 	useEffect(() => {
-		if (!token) return;
-		return pedirAlPrimerClic(token, () => setVersionPush((v) => v + 1));
+		if (token) sincronizarPush(token).catch(() => {});
 	}, [token]);
 
 	const abrir = () => {
@@ -142,7 +121,7 @@ export const Campana = () => {
 						)}
 					</div>
 
-					<ActivarPush key={versionPush} token={token} />
+					<ActivarPush token={token} />
 
 					{cargando && lista.length === 0 ? (
 						<div className='notif-vacio'>
@@ -152,29 +131,29 @@ export const Campana = () => {
 						<div className='notif-vacio'>
 							<Icon name='bell' size={36} strokeWidth={1.2} />
 							<p>No tiene notificaciones</p>
-							<span>En este sector se le avisará cuando cambie el estado de sus pedidos o vuelva a estar disponible un libro de su lista de deseados.</span>
+							<span>En este sector se avisará cuando cambie el estado de sus pedidos o un libro de su lista vuelva a estar disponible.</span>
 						</div>
 					) : (
 						<ul className='notif-lista'>
-							{lista.map((n) => {
-								const icono = ICONOS[n.icono] ?? { nombre: 'bell', clase: '' };
-								return (
-									<li key={n.id}>
-										<button type='button' className={`notif-item ${n.leida ? '' : 'no-leida'}`} onClick={() => ir(n)}>
-											<span className={`notif-ic ${icono.clase}`}>
-												<Icon name={icono.nombre} size={18} />
-											</span>
-											<span className='notif-texto'>
-												<strong>{n.titulo}</strong>
-												<span>{n.mensaje}</span>
-												<time dateTime={n.fecha}>{hace(n.fecha)}</time>
-											</span>
-											{!n.leida && <span className='notif-punto' aria-label='Sin leer' />}
-										</button>
-									</li>
-								);
-							})}
+							{lista.map((n) => (
+								<li key={n.id}>
+									<ItemNotificacion notificacion={n} onAbrir={ir} />
+								</li>
+							))}
 						</ul>
+					)}
+
+					{lista.length > 0 && (
+						<button
+							type='button'
+							className='notif-ver-todas'
+							onClick={() => {
+								setAbierta(false);
+								navigate('/notificaciones');
+							}}
+						>
+							Ver todas las notificaciones <Icon name='arrowLeft' size={16} className='girar' />
+						</button>
 					)}
 				</div>
 			)}

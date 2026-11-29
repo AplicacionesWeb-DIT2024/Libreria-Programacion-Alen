@@ -4,7 +4,19 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
+use Illuminate\Notifications\DatabaseNotification;
 
+
+Artisan::command('notificaciones:limpiar', function () {
+    $borradas = DatabaseNotification::whereNotNull('read_at')
+        ->where('created_at', '<', now()->subDays(90))
+        ->delete();
+
+    $this->info("Notificaciones borradas: {$borradas}");
+})->purpose('Borra las notificaciones leídas de más de 90 días');
+
+
+Schedule::command('notificaciones:limpiar')->daily();
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -27,5 +39,7 @@ Artisan::command('paises:exportar', function () {
 Schedule::command('app:cancelar-pedidos-vencidos')
     ->everyMinute()
     ->withoutOverlapping();
+
+
 
 

@@ -6,23 +6,25 @@ use Illuminate\Http\Request;
 
 class NotificacionController extends Controller
 {
-    public function index(Request $request)
-    {
+       
+    public function index(Request $request){
         $user = $request->user();
+        $porPagina = min(max((int) $request->query('por_pagina', 20), 1), 50);
 
-        $notificaciones = $user->notifications()
-            ->latest()
-            ->limit(30)
-            ->get()
-            ->map(fn ($n) => array_merge($n->data, [
-                'id'    => $n->id,
-                'leida' => $n->read_at !== null,
-                'fecha' => $n->created_at->toIso8601String(),
-            ]));
+        $pagina = ($request->query('solo') === 'no-leidas'
+                ? $user->unreadNotifications()
+                : $user->notifications())
+            ->orderByDesc('id')  
+            ->cursorPaginate($porPagina);
 
         return response()->json([
             'no_leidas'      => $user->unreadNotifications()->count(),
-            'notificaciones' => $notificaciones,
+            'siguiente'      => $pagina->nextCursor()?->encode(),
+            'notificaciones' => collect($pagina->items())->map(fn ($n) => array_merge($n->data, [
+                'id'    => $n->id,
+                'leida' => $n->read_at !== null,
+                'fecha' => $n->created_at->toIso8601String(),
+            ])),
         ]);
     }
 

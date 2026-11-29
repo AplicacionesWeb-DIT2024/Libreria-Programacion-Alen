@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getNotificacionesApi, marcarNotificacionApi, marcarTodasNotificacionesApi } from '../services/api';
 
 const CADA = 60_000; 
+const EN_LA_CAMPANA = 8; 
 
 export const useNotificaciones = (token) => {
 	const [lista, setLista] = useState([]);
@@ -15,7 +16,7 @@ export const useNotificaciones = (token) => {
 		const ctrl = new AbortController();
 		enCurso.current = ctrl;
 		try {
-			const data = await getNotificacionesApi(token, ctrl.signal);
+			const data = await getNotificacionesApi(token, { porPagina: EN_LA_CAMPANA }, ctrl.signal);
 			setLista(data.notificaciones ?? []);
 			setNoLeidas(data.no_leidas ?? 0);
 		} catch (err) {
@@ -37,14 +38,16 @@ export const useNotificaciones = (token) => {
 		const alVolver = () => document.visibilityState === 'visible' && cargar();
 		document.addEventListener('visibilitychange', alVolver);
 
-		// El service worker avisa cuando llega un push con la tienda abierta
 		const alMensaje = (e) => e.data?.tipo === 'notificacion-nueva' && cargar();
 		navigator.serviceWorker?.addEventListener('message', alMensaje);
+
+		window.addEventListener('notificaciones-cambiaron', cargar);
 
 		return () => {
 			clearInterval(intervalo);
 			document.removeEventListener('visibilitychange', alVolver);
 			navigator.serviceWorker?.removeEventListener('message', alMensaje);
+			window.removeEventListener('notificaciones-cambiaron', cargar);
 			enCurso.current?.abort();
 		};
 	}, [token, cargar]);

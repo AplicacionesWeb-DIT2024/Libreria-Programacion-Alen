@@ -12,6 +12,8 @@ import { useToast } from './context/ToastContext';
 import { MisPedidos } from './pages/MisPedidos';
 import { Perfil } from './pages/Perfil';
 import { LibroDetalle } from './pages/LibroDetalle';
+import { Notificaciones } from './pages/Notificaciones';
+
 
 const SoloInvitados = ({ children }) => {
 	const { usuario } = useAuth();
@@ -132,6 +134,13 @@ function App() {
 					element={
 						<RequiereSesion>
 							<Perfil />
+						</RequiereSesion>
+					} 
+				/>
+				<Route path='/notificaciones' 
+					element={
+						<RequiereSesion>
+							<Notificaciones />
 						</RequiereSesion>
 					} 
 				/>

@@ -56,15 +56,28 @@ Route::post('/agregarUsuario', [UsuarioController::class, 'store_api']);
 
 Route::get('{cliente}/facturas', [UsuarioController::class, 'show_api_factura_cliente']);
 
-
-Route::post('cron/cancelar-pedidos', function (Request $request) {
+$verificarCron = function (Request $request): void {
     $secret = config('services.cron.secret');
 
     if (! $secret || ! hash_equals("Bearer {$secret}", (string) $request->header('Authorization'))) {
         abort(401);
     }
+};
+
+Route::post('cron/cancelar-pedidos', function (Request $request) use ($verificarCron) {
+    $verificarCron($request);
 
     Artisan::call('app:cancelar-pedidos-vencidos');
+
+    return response()->json(['salida' => trim(Artisan::output())]);
+});
+
+
+
+Route::post('cron/limpiar-notificaciones', function (Request $request) use ($verificarCron) {
+    $verificarCron($request);
+
+    Artisan::call('notificaciones:limpiar');
 
     return response()->json(['salida' => trim(Artisan::output())]);
 });
