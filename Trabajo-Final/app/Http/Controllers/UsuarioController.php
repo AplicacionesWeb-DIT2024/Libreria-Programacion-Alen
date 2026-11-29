@@ -99,7 +99,7 @@ class UsuarioController extends Controller
         $data = $request->only(['nombre', 'apellido', 'username', 'email']);
         $data['email'] = mb_strtolower(trim($data['email']));
         $data['username'] = trim($data['username']);
-        $passwordTemporal = Str::password(12);
+        $passwordTemporal = $this->passwordTemporal();
 
         try {
             DB::transaction(function () use ($data, $passwordTemporal, &$usuario) {
@@ -152,6 +152,28 @@ class UsuarioController extends Controller
         }
 
 
+    }
+
+
+    private function passwordTemporal(int $largo = 8): string{
+        $mayusculas = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   
+        $minusculas = 'abcdefghijkmnpqrstuvwxyz';   
+        $numeros    = '23456789';                  
+        $todos      = $mayusculas . $minusculas . $numeros;
+
+        $elegir = fn (string $de) => $de[random_int(0, strlen($de) - 1)];
+
+        $caracteres = [$elegir($mayusculas), $elegir($minusculas), $elegir($numeros)];
+        while (count($caracteres) < $largo) {
+            $caracteres[] = $elegir($todos);
+        }
+
+        for ($i = count($caracteres) - 1; $i > 0; $i--) {
+            $j = random_int(0, $i);
+            [$caracteres[$i], $caracteres[$j]] = [$caracteres[$j], $caracteres[$i]];
+        }
+
+        return implode('', $caracteres);
     }
 
 
