@@ -21,7 +21,7 @@ class PedidoCambioEstado extends Notification
             EstadoFactura::Aceptada          => ['Pago aprobado', 'Recibimos el pago de su pedido.', 'pago'],
             EstadoFactura::Rechazada         => ['Pago rechazado', 'No se pudo aprobar el pago de su pedido.', 'rechazo'],
             EstadoFactura::EnPreparacion     => ['Pedido en preparación', 'Estamos preparando su pedido.', 'preparacion'],
-            EstadoFactura::EnDistribucion    => ['Su pedido está en camino', 'Ya salió hacia su domicilio.', 'camino'],
+            EstadoFactura::EnDistribucion    => ['Su pedido está en camino', 'Su pedido está en camino hacia su domicilio.', 'camino'],
             EstadoFactura::RecibidoDomicilio => ['Pedido entregado', 'Su pedido ha sido entregado. ¡Que lo disfrute!', 'entregado'],
             default                          => null,
         };
