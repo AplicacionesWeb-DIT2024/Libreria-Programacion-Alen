@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /mis-pedidos
+Disallow: /deseados
+Disallow: /login
+Disallow: /registro
