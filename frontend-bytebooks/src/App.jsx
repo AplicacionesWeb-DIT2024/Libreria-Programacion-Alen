@@ -10,6 +10,7 @@ import { useCuentaRegresiva } from './hooks/useCuentaRegresiva';
 import { useAuth } from './context/AuthContext';
 import { useToast } from './context/ToastContext';
 import { MisPedidos } from './pages/MisPedidos';
+import { Perfil } from './pages/Perfil';
 
 const SoloInvitados = ({ children }) => {
 	const { usuario } = useAuth();
@@ -125,6 +126,13 @@ function App() {
 							<MisPedidos carrito={carrito} />
 						</RequiereSesion>
 					}
+				/>
+				<Route path='/perfil' 
+					element={
+						<RequiereSesion>
+							<Perfil />
+						</RequiereSesion>
+					} 
 				/>
 				<Route path='*' element={<Navigate to='/' replace />} />
 			</Routes>

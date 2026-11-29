@@ -94,6 +94,10 @@ class AuthApiController extends Controller
         ], 201);
     }
 
+    public function perfilApi(Request $request){
+        return response()->json($request->user()->load('cliente'));
+    }
+
 
 
     public function editarApi(EditarClienteRequest $request){
