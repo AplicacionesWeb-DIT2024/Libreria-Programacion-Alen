@@ -4,10 +4,10 @@ import { Icon } from './Icon';
 import { formatearPrecio } from '../utils/libros';
 import './CarruselLibros.css';
 
-const TarjetaMini = ({ libro }) => {
+const TarjetaMini = ({ libro, estado }) => {
 	const sinStock = libro.sin_stock === true || Number(libro.stock ?? 0) <= 0;
 	return (
-		<Link to={`/libro/${libro.id}`} className={`mini ${sinStock ? 'mini-sin-stock' : ''}`}>
+		<Link to={`/libro/${libro.id}`} state={estado} className={`mini ${sinStock ? 'mini-sin-stock' : ''}`}>
 			<span className='mini-tapa'>
 				{libro.imagenes?.[0] ? (
 					<img src={libro.imagenes[0]} alt='' loading='lazy' />
@@ -24,7 +24,8 @@ const TarjetaMini = ({ libro }) => {
 };
 
 
-export const CarruselLibros = ({ titulo, libros }) => {
+export const CarruselLibros = ({ titulo, libros, pasos = 1, directo = false }) => {
+	const estado = { pasos: pasos + 1, directo };
 	const pista = useRef(null);
 	const idTitulo = useId();
 	const [puntas, setPuntas] = useState({ inicio: true, fin: true });
@@ -67,7 +68,7 @@ export const CarruselLibros = ({ titulo, libros }) => {
 				<ul className='carrusel-libros-pista' ref={pista} onScroll={revisar}>
 					{libros.map((libro) => (
 						<li key={libro.id}>
-							<TarjetaMini libro={libro} />
+							<TarjetaMini libro={libro} estado={estado} />
 						</li>
 					))}
 				</ul>

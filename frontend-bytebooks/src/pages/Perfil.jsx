@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getPerfilApi } from '../services/api';
 import { Icon } from '../components/Icon';
@@ -49,7 +49,8 @@ export const Perfil = () => {
 	const [error, setError] = useState('');
 	const [intento, setIntento] = useState(0);
 	const [hayCambios, setHayCambios] = useState(false);
-	const [destino, setDestino] = useState(null); 
+	const navigate = useNavigate();
+	const [destino, setDestino] = useState(null);
 
 	const actual = SECCIONES.find((s) => s.id === params.get('seccion')) ?? SECCIONES[0];
 	const refNav = useRef(null);
@@ -62,6 +63,7 @@ export const Perfil = () => {
 		}
 	}, [actual.id, perfil]);
 
+	
 	useEffect(() => {
 		const ctrl = new AbortController();
 		setError('');
@@ -90,9 +92,31 @@ export const Perfil = () => {
 
 	const elegir = (id) => {
 		if (id === actual.id) return;
-		if (hayCambios) setDestino(id);
+		if (hayCambios) setDestino({ seccion: id });
 		else irA(id);
 	};
+
+	const salir = (ruta) => {
+		if (hayCambios) setDestino({ ruta });
+		else navigate(ruta);
+	};
+
+	const confirmarSalida = () => {
+		const { seccion, ruta } = destino;
+		setDestino(null);
+		if (ruta) {
+			setHayCambios(false);
+			navigate(ruta);
+		} else {
+			irA(seccion);
+		}
+	};
+
+	const Volver = (
+		<button type='button' className='volver-link' onClick={() => salir('/')}>
+			<Icon name='arrowLeft' size={18} /> Volver al catálogo
+		</button>
+	);
 
 	const guardado = (user) => {
 		setPerfil(user);
@@ -102,6 +126,7 @@ export const Perfil = () => {
 	if (error) {
 		return (
 			<main className='perfil-page'>
+				{Volver}
 				<div className='state'>
 					<Icon name='alert' size={40} />
 					<h3>No se pudo cargar su perfil</h3>
@@ -117,6 +142,7 @@ export const Perfil = () => {
 	if (!perfil) {
 		return (
 			<main className='perfil-page' aria-busy='true'>
+				{Volver}
 				<div className='perfil-banner perfil-cargando'>
 					<div className='perfil-banner-avatar sk' />
 					<div className='perfil-banner-datos'>
@@ -133,6 +159,7 @@ export const Perfil = () => {
 
 	return (
 		<main className='perfil-page'>
+			{Volver}
 			<Banner perfil={perfil} />
 
 			<div className='perfil-layout'>
@@ -165,13 +192,13 @@ export const Perfil = () => {
 				titulo='Tiene cambios sin guardar'
 				textoConfirmar='Salir sin guardar'
 				textoCancelar='Seguir editando'
-				onConfirmar={() => {
-					irA(destino);
-					setDestino(null);
-				}}
+				onConfirmar={confirmarSalida}
 				onCancelar={() => setDestino(null)}
 			>
-				<p className='modal-nota'>Si cambia de sección, los cambios de «{actual.titulo}» se van a perder.</p>
+				<p className='modal-nota'>
+					{destino?.ruta ? 'Si sale de esta página' : 'Si cambia de sección'}, los cambios de «{actual.titulo}» se van a
+					perder.
+				</p>
 			</ModalConfirmacion>
 		</main>
 	);

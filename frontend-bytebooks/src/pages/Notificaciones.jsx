@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getNotificacionesApi, marcarNotificacionApi, marcarTodasNotificacionesApi } from '../services/api';
 import { Icon } from '../components/Icon';
@@ -102,6 +102,9 @@ export const Notificaciones = () => {
 
 	return (
 		<main className='notifs-page'>
+            <Link to='/' className='volver-link'>
+				<Icon name='arrowLeft' size={18} /> Volver al catálogo
+			</Link>
 			<div className='notifs-head'>
 				<div>
 					<h1>Notificaciones</h1>
