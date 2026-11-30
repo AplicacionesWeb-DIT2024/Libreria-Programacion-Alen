@@ -1,0 +1,182 @@
+.carrusel-libros {
+	margin-top: 24px;
+	padding: 22px 0 18px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.carrusel-libros h2 {
+	padding: 0 24px;
+	margin-bottom: 14px;
+	font-size: 20px;
+	font-weight: 900;
+}
+
+.carrusel-libros-marco {
+	position: relative;
+}
+
+.carrusel-libros-pista {
+	display: flex;
+	gap: 16px;
+	list-style: none;
+	padding: 4px 24px 8px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scroll-padding: 0 24px;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+}
+
+.carrusel-libros-pista::-webkit-scrollbar {
+	display: none;
+}
+
+.carrusel-libros-pista > li {
+	flex: 0 0 168px;
+	min-width: 0; 
+	scroll-snap-align: start;
+}
+
+.mini {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	height: 100%;
+	padding: 8px 8px 12px;
+	border-radius: var(--radius-sm);
+	color: var(--ink);
+	text-decoration: none;
+	transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.mini:hover {
+	background: var(--bg);
+}
+
+.mini:hover .mini-titulo {
+	color: var(--brand-700);
+}
+
+.mini-tapa {
+	position: relative;
+	display: grid;
+	place-items: center;
+	aspect-ratio: 3 / 4;
+	margin-bottom: 6px;
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--brand-50);
+	color: var(--brand);
+}
+
+.mini-tapa img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.mini-sin-stock .mini-tapa img {
+	filter: grayscale(1);
+	opacity: 0.5;
+}
+
+.mini-sello {
+	position: absolute;
+	padding: 4px 10px;
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.92);
+	font-size: 11px;
+	font-weight: 900;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.mini-titulo {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.3;
+	transition: color 0.2s;
+}
+
+.mini-autor {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.mini-precio {
+	margin-top: auto;
+	padding-top: 4px;
+	font-family: var(--pixel);
+	font-size: 13px;
+}
+
+.carrusel-flecha {
+	position: absolute;
+	top: 38%;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--border);
+	border-radius: 50%;
+	background: var(--surface);
+	color: var(--brand-700);
+	box-shadow: var(--shadow-md);
+	cursor: pointer;
+	transform: translateY(-50%);
+	transition: background-color 0.2s;
+}
+
+.carrusel-flecha:hover {
+	background: var(--brand-50);
+}
+
+.carrusel-flecha-izq {
+	left: 8px;
+}
+
+.carrusel-flecha-der {
+	right: 8px;
+}
+
+.carrusel-flecha .girar {
+	transform: rotate(180deg);
+}
+
+@media (hover: none) {
+	.carrusel-flecha {
+		display: none;
+	}
+}
+
+@media (max-width: 560px) {
+	.carrusel-libros {
+		padding: 18px 0 12px;
+	}
+
+	.carrusel-libros h2 {
+		padding: 0 16px;
+		font-size: 17px;
+	}
+
+	.carrusel-libros-pista {
+		gap: 10px;
+		padding: 4px 16px 8px;
+		scroll-padding: 0 16px;
+	}
+
+	.carrusel-libros-pista > li {
+		flex: 0 0 42%;
+	}
+}

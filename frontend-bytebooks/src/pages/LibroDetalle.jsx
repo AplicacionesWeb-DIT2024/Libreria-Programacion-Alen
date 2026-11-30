@@ -4,6 +4,7 @@ import { getLibroApi } from '../services/api';
 import { Icon } from '../components/Icon';
 import { BotonDeseado } from '../components/BotonDeseado';
 import { GaleriaLibro } from '../components/GaleriaLibro';
+import { CarruselLibros } from '../components/CarruselLibros';
 import { formatearPrecio, normalizarLibro } from '../utils/libros';
 import './LibroDetalle.css';
 
@@ -179,6 +180,13 @@ export const LibroDetalle = ({ carrito }) => {
 		['Categoría', [libro.categoria, libro.subcategoria].filter(Boolean).join(' › ')],
 	].filter(([, valor]) => valor);
 
+	const relacionadosDe = (grupo) =>
+		grupo?.libros?.length ? { nombre: grupo.nombre, libros: grupo.libros.map(normalizarLibro) } : null;
+	const relacionados = {
+		autor: relacionadosDe(libro.relacionados?.autor),
+		editorial: relacionadosDe(libro.relacionados?.editorial),
+	};
+
 	const pestanias = [
 		libro.descripcion && {
 			id: 'descripcion',
@@ -286,6 +294,13 @@ export const LibroDetalle = ({ carrito }) => {
 			</article>
 
 			<Pestanias pestanias={pestanias} />
+
+			{relacionados.autor && (
+				<CarruselLibros titulo={`Más libros de ${relacionados.autor.nombre}`} libros={relacionados.autor.libros} />
+			)}
+			{relacionados.editorial && (
+				<CarruselLibros titulo={`Más libros de ${relacionados.editorial.nombre}`} libros={relacionados.editorial.libros} />
+			)}
 		</main>
 	);
 };
