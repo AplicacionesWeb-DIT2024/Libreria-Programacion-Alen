@@ -23,7 +23,7 @@ class LibroNuevo extends Notification
         return (new WebPushMessage)
             ->title('Nuevo en la tienda')
             ->body("Llegó \"{$this->libro->nombre}\"" . ($autores ? ", de {$autores}." : '.'))
-            ->icon('/logo.png')
+            ->icon('/logo-192.png')
             ->image($this->libro->imagen_original)
             ->tag('nuevo-' . $this->libro->id)
             ->data(['url' => '/libro/' . $this->libro->id])

@@ -58,7 +58,7 @@ class PedidoCambioEstado extends Notification
         return (new WebPushMessage)
             ->title($datos['titulo'])
             ->body($datos['mensaje'])
-            ->icon('/logo.png')
+            ->icon('/logo-192.png')
             ->tag('pedido-' . $this->factura->id)   
             ->data(['url' => $datos['url']])
             ->options(['TTL' => 60 * 60 * 24]);     
