@@ -57,7 +57,7 @@ export const Login = () => {
 				</Link>
 
 				<div className='auth-head'>
-					<img src='/logo.png' alt='' width='72' height='72' />
+					<img src='/logo-144.webp' alt='' width='72' height='72' />
 					<h1>Iniciar sesión</h1>
 					<p>Ingrese a su cuenta para comprar y seguir sus pedidos.</p>
 				</div>

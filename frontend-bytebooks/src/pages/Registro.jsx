@@ -142,7 +142,7 @@ export const Registro = () => {
 				</Link>
 
 				<div className='auth-head'>
-					<img src='/logo.png' alt='' width='72' height='72' />
+					<img src='/logo-144.webp' alt='' width='72' height='72' />
 					<h1>Crear cuenta</h1>
 					<p>Registrese para comprar libros y recibirlos en su casa.</p>
 				</div>

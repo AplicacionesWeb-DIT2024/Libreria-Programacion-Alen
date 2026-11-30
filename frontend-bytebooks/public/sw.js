@@ -9,8 +9,8 @@ self.addEventListener('push', (event) => {
 
 	const mostrar = self.registration.showNotification(datos.title || 'ByteBooks', {
 		body: datos.body || '',
-		icon: datos.icon || '/logo.png',
-		badge: datos.badge || '/logo.png',
+		icon: datos.icon || '/logo-192.png',
+		badge: datos.badge || '/logo-192.png',
 		image: datos.image,
 		tag: datos.tag,
 		renotify: Boolean(datos.tag),

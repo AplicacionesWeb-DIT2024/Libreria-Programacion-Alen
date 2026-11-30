@@ -40,7 +40,7 @@ export const Header = ({ carrito }) => {
 		<header className='site-header'>
 			<div className='header-inner'>
 				<Link to='/' className='brand' aria-label='ByteBooks, ir al inicio'>
-					<img src='/logo.png' alt='' className='brand-logo' width='48' height='48' />
+					<img src='/logo-96.webp' alt='' className='brand-logo' width='48' height='48' />
 					<span className='brand-name'>
 						Byte<span>Books</span>
 					</span>

@@ -49,7 +49,7 @@ class LibroDisponible extends Notification
         return (new WebPushMessage)
             ->title($datos['titulo'])
             ->body($datos['mensaje'])
-            ->icon('/logo.png')
+            ->icon('/logo-192.png')
             ->image($this->libro->imagen_original)  
             ->tag('libro-' . $this->libro->id)
             ->data(['url' => $datos['url']])
