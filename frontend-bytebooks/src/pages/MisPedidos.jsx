@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { Link, useSearchParams} from 'react-router-dom';
+import { Link, useLocation, useSearchParams} from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
 import { getPedidosApi } from '../services/api';
@@ -194,14 +194,17 @@ export const MisPedidos = ({ carrito }) => {
 	].filter(Boolean);
 	const hayFiltros = chips.length > 0;
 
+	const location = useLocation();
+
+
 	const cargar = useCallback(
-		async (signal) => {
-			setCargando(true);
+		async (signal, { silencioso = false } = {}) => {
+			if (!silencioso) setCargando(true);
 			setError('');
 			try {
 				setPedidos(await getPedidosApi(token, signal));
 			} catch (err) {
-				if (err.name !== 'AbortError') setError(err.message);
+				if (err.name !== 'AbortError' && !silencioso) setError(err.message);
 			} finally {
 				if (!signal?.aborted) setCargando(false);
 			}
@@ -209,10 +212,18 @@ export const MisPedidos = ({ carrito }) => {
 		[token],
 	);
 
+	const primeraCarga = useRef(true);
 	useEffect(() => {
 		const control = new AbortController();
-		cargar(control.signal);
+		cargar(control.signal, { silencioso: !primeraCarga.current });
+		primeraCarga.current = false;
 		return () => control.abort();
+	}, [cargar, location.key]);
+
+	useEffect(() => {
+		const alMensaje = (e) => e.data?.tipo === 'notificacion-nueva' && cargar(undefined, { silencioso: true });
+		navigator.serviceWorker?.addEventListener('message', alMensaje);
+		return () => navigator.serviceWorker?.removeEventListener('message', alMensaje);
 	}, [cargar]);
 
 	return (
