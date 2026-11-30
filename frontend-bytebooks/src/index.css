@@ -1208,3 +1208,24 @@ a {
 .card-ver-detalle:hover {
 	color: var(--brand);
 }
+
+
+.volver-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 16px;
+	padding: 6px 0;
+	border: none;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.volver-link:hover {
+	color: var(--brand-700);
+}

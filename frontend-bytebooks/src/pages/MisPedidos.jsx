@@ -217,6 +217,9 @@ export const MisPedidos = ({ carrito }) => {
 
 	return (
 		<main className='pedidos-page'>
+			<Link to='/' className='volver-link'>
+				<Icon name='arrowLeft' size={18} /> Volver al catálogo
+			</Link>
 			<div className='pedidos-head'>
 				<h1>Mis pedidos</h1>
 				{!cargando && !error && pedidos.length > 0 && (

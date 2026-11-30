@@ -97,10 +97,13 @@ export const LibroDetalle = ({ carrito }) => {
 		};
 	}, [libro]);
 
-	const volver = () => (location.key !== 'default' ? navigate(-1) : navigate('/'));
+
+	const pasos = location.state?.pasos ?? 1;
+	const directo = location.state?.directo ?? location.key === 'default';
+	const volver = () => (directo ? navigate('/') : navigate(-pasos));
 
 	const Volver = (
-		<button type='button' className='detalle-volver' onClick={volver}>
+		<button type='button' className='volver-link' onClick={volver}>
 			<Icon name='arrowLeft' size={18} /> Volver al catálogo
 		</button>
 	);
@@ -167,7 +170,11 @@ export const LibroDetalle = ({ carrito }) => {
 
 	const autores = libro.autores?.length ? libro.autores : String(libro.autor ?? '').split(',').map((a) => a.trim()).filter(Boolean);
 	const categoria = [libro.categoria, libro.subcategoria].filter(Boolean).join(' · ');
-	const datos = [libro.editorial, libro.anio, libro.edicion && `${libro.edicion}ª edición`].filter(Boolean).join(' · ');
+	const datos = [
+		['Editorial', libro.editorial],
+		['Edición', libro.edicion && `${libro.edicion}ª edición`],
+		['Año', libro.anio],
+	].filter(([, valor]) => valor);
 
 	const ficha = [
 		['Autores', unirConY(autores)],
@@ -222,8 +229,31 @@ export const LibroDetalle = ({ carrito }) => {
 				<div className='detalle-info'>
 					{categoria && <p className='detalle-categoria'>{categoria}</p>}
 					<h1 className='detalle-titulo'>{libro.nombre}</h1>
-					{autores.length > 0 && <p className='detalle-autores'>{unirConY(autores)}</p>}
-					{datos && <p className='detalle-datos'>{datos}</p>}
+					{autores.length > 0 && (
+						<div className='detalle-autores'>
+							<span className='detalle-etiqueta'>{autores.length > 1 ? 'Autores' : 'Autor'}</span>
+							<ul>
+								{autores.map((autor) => (
+									<li key={autor}>
+										<Link to={`/?q=${encodeURIComponent(autor)}`} state={{ alCatalogo: true }} className='detalle-autor'>
+											{autor}
+										</Link>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+
+					{datos.length > 0 && (
+						<dl className='detalle-datos'>
+							{datos.map(([etiqueta, valor]) => (
+								<div key={etiqueta}>
+									<dt>{etiqueta}</dt>
+									<dd>{valor}</dd>
+								</div>
+							))}
+						</dl>
+					)}
 
 					<div className='detalle-compra'>
 						<p className='detalle-precio'>{formatearPrecio(libro.precio)}</p>
@@ -238,8 +268,8 @@ export const LibroDetalle = ({ carrito }) => {
 						{!sinStock && enCarrito > 0 && (
 							<p className='detalle-nota'>
 								{maximo > 0
-									? `Ya tenés ${enCarrito} en el carrito.`
-									: `Ya tenés en el carrito todas las unidades disponibles (${enCarrito}).`}
+									? `Ya tienes ${enCarrito} en el carrito.`
+									: `Ya tienes en el carrito todas las unidades disponibles (${enCarrito}).`}
 							</p>
 						)}
 
@@ -296,10 +326,10 @@ export const LibroDetalle = ({ carrito }) => {
 			<Pestanias pestanias={pestanias} />
 
 			{relacionados.autor && (
-				<CarruselLibros titulo={`Más libros de ${relacionados.autor.nombre}`} libros={relacionados.autor.libros} />
+				<CarruselLibros titulo={`Más libros de ${relacionados.autor.nombre}`} libros={relacionados.autor.libros} pasos={pasos} directo={directo} />
 			)}
 			{relacionados.editorial && (
-				<CarruselLibros titulo={`Más libros de ${relacionados.editorial.nombre}`} libros={relacionados.editorial.libros} />
+				<CarruselLibros titulo={`Más libros de ${relacionados.editorial.nombre}`} libros={relacionados.editorial.libros} pasos={pasos} directo={directo} />
 			)}
 		</main>
 	);

@@ -186,6 +186,9 @@ export const Deseados = ({ carrito }) => {
 
 	return (
 		<main className='deseados-page'>
+			<Link to='/' className='volver-link'>
+				<Icon name='arrowLeft' size={18} /> Volver al catálogo
+			</Link>
 			<div className='deseados-head'>
 				<h1>Lista de deseados</h1>
 				{cantidad > 0 && (
