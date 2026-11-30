@@ -58,14 +58,41 @@ class LibroController extends Controller
         if (!$encontrado) {
             return response()->json(['message' => 'Libro no encontrado.'], 404);
         }
+        $autorId = $encontrado->autor;
+        $delAutor = $this->librosVisibles()
+            ->whereKeyNot($encontrado->id)
+            ->where(fn ($q) => $q->where('autor', $autorId)->orWhere('autor2', $autorId)->orWhere('autor3', $autorId))
+            ->orderByRaw('stock <= 0')   
+            ->orderBy('nombre')
+            ->limit(12)
+            ->get();
+
+        $deLaEditorial = $this->librosVisibles()
+            ->whereKeyNot($encontrado->id)
+            ->whereNotIn('id', $delAutor->pluck('id'))
+            ->where('editorial', $encontrado->editorial)
+            ->orderByRaw('stock <= 0')
+            ->orderBy('nombre')
+            ->limit(12)
+            ->get();
 
         return response()->json(array_merge($this->formatoTienda($encontrado), [
-            'descripcion'    => $encontrado->descripcion,
-            'autores'        => $encontrado->getAutores(),
-            'idioma_nombre'  => config("languages.{$encontrado->idioma}", $encontrado->idioma),
-            'pais_origen'    => $encontrado->pais_origen,
-            'pais_impresion' => $encontrado->pais_impresion,
-        ]));
+                'descripcion'    => $encontrado->descripcion,
+                'autores'        => $encontrado->getAutores(),
+                'idioma_nombre'  => config("languages.{$encontrado->idioma}", $encontrado->idioma),
+                'pais_origen'    => $encontrado->pais_origen,
+                'pais_impresion' => $encontrado->pais_impresion,
+                'relacionados'   => [
+                    'autor' => [
+                        'nombre' => trim($encontrado->autor_origen->apellido . ' ' . $encontrado->autor_origen->nombre),
+                        'libros' => $delAutor->map(fn (Libro $l) => $this->formatoTienda($l)),
+                    ],
+                    'editorial' => [
+                        'nombre' => $encontrado->editorial_perteneciente->nombre,
+                        'libros' => $deLaEditorial->map(fn (Libro $l) => $this->formatoTienda($l)),
+                    ],
+                ],
+            ]));
     }
 
 
