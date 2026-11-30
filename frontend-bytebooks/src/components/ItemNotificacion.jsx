@@ -5,7 +5,7 @@ const ICONOS = {
 	rechazo: { nombre: 'xCircle', clase: 'notif-ic-error' },
 	preparacion: { nombre: 'archiveBox', clase: 'notif-ic-ok' },
 	camino: { nombre: 'truck', clase: 'notif-ic-ok' },
-	entregado: { nombre: 'check', clase: 'notif-ic-ok' },
+	entregado: { nombre: 'home', clase: 'notif-ic-ok' },
 	deseado: { nombre: 'heart', clase: 'notif-ic-deseado' },
 };
 
