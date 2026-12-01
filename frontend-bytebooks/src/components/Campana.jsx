@@ -8,6 +8,7 @@ import { activarPush, avisarCambioPush, estaSuscripto, permisoPush, sincronizarP
 import { Icon } from './Icon';
 import { ItemNotificacion } from './ItemNotificacion';
 import './Campana.css';
+import { useConexion } from '../hooks/useConexion';
 
 const esIphoneSinInstalar = () =>
 	/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
@@ -43,7 +44,7 @@ const ActivarPush = ({ token }) => {
 			avisarCambioPush();
 		}
 	};
-
+	if (!enLinea) return null;
 	if (estado === 'pedir') {
 		return (
 			<div className='notif-activar'>
@@ -77,6 +78,7 @@ const ActivarPush = ({ token }) => {
 
 export const Campana = () => {
 	const { token } = useAuth();
+	const enLinea = useConexion();
 	const navigate = useNavigate();
 	const [abierta, setAbierta] = useState(false);
 	const cerrar = useCallback(() => setAbierta(false), []);
@@ -116,7 +118,7 @@ export const Campana = () => {
 				<div className='dropdown notif-dropdown'>
 					<div className='notif-head'>
 						<h2>Notificaciones</h2>
-						{noLeidas > 0 && (
+						{noLeidas > 0 && enLinea && (
 							<button type='button' className='notif-marcar' onClick={marcarTodas}>
 								Marcar todas como leídas
 							</button>

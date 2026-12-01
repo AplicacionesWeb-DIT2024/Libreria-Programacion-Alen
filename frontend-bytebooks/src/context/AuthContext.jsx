@@ -71,6 +71,7 @@ export const AuthProvider = ({ children }) => {
 					esperar(5000),
 		]) : null;
 		await Promise.all([minimo, avisarServidor]);
+		await borrarCachePrivada();
 		guardarSesion(null);
 		setSesion(null);
 	};

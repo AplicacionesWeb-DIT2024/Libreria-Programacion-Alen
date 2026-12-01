@@ -13,7 +13,7 @@ import './BuscadorHeader.css';
 import { useCerrarAlSalir } from '../hooks/useCerrarAlSalir';
 import { AvisoVerificarEmail } from './AvisoVerificarEmail';
 import { AvisoNotificaciones } from './AvisoNotificaciones';
-
+import { AvisoSinConexion } from './AvisoSinConexion';
 
 export const Header = ({ carrito }) => {
 	const { usuario, logout } = useAuth();
@@ -141,6 +141,7 @@ export const Header = ({ carrito }) => {
 					</div>
 				</div>
 			</header>
+			<AvisoSinConexion />
 			<AvisoVerificarEmail />
 			{usuario && <AvisoNotificaciones />}
 		</>

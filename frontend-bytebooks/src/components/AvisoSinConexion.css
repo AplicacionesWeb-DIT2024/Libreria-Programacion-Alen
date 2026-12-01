@@ -1,0 +1,21 @@
+.aviso-offline {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.55rem 1rem;
+	background: #fdf1dc;
+	color: #6b4206;
+	border-bottom: 1px solid #f2d9a8;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	text-align: center;
+}
+
+.aviso-offline p {
+	margin: 0;
+}
+
+.aviso-offline svg {
+	flex-shrink: 0;
+}

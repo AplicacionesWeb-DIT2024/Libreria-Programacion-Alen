@@ -1134,6 +1134,11 @@ a {
 	transform: scale(1.08);
 }
 
+.btn-deseado:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
 .btn-deseado.activo {
 	color: var(--danger);
 }
