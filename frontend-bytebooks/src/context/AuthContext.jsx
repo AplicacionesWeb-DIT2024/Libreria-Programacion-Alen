@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import { loginApi, logoutApi, registroApi } from '../services/api';
 import { quitarPushDeEsteDispositivo } from '../utils/Push';
+import { borrarCachePrivada } from '../utils/cache';
 
 const CLAVE = 'bytebooks-sesion';
 const AuthContext = createContext(null);
@@ -58,23 +59,28 @@ export const AuthProvider = ({ children }) => {
 		});
 	};
 
-	const logout = async () => {
-		const token = sesion?.token;
+		const logout = async () => {
+			const token = sesion?.token;
+			const minimo = esperar(600);
 
-		const minimo = esperar(600);
+			const avisarServidor = token
+				? Promise.race([
+						quitarPushDeEsteDispositivo(token)
+							.catch(() => {})
+							.then(() => logoutApi(token))
+							.catch(() => {}),
+						esperar(5000),
+					])
+				: null;
 
-		const avisarServidor = token ? Promise.race([
-					quitarPushDeEsteDispositivo(token)
-						.catch(() => {})
-						.then(() => logoutApi(token))
-						.catch(() => {}),
-					esperar(5000),
-		]) : null;
-		await Promise.all([minimo, avisarServidor]);
-		await borrarCachePrivada();
-		guardarSesion(null);
-		setSesion(null);
-	};
+			try {
+				await Promise.all([minimo, avisarServidor]);
+				await borrarCachePrivada();
+			} finally {
+				guardarSesion(null);
+				setSesion(null);
+			}
+		};
 
 	return (
 		<AuthContext.Provider
