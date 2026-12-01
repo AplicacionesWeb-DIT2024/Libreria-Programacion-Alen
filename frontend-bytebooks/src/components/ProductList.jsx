@@ -148,12 +148,12 @@ export const ProductList = ({ libros, cargando, error, onReintentar, carrito, on
 
 	return (
 		<div className='grid'>
-			{libros.map((libro) => (
+			{libros.map((libro, i) => (
 				<ProductCard
 					key={libro.id}
 					libro={libro}
 					prioridad={i < 4 ? (i === 0 ? 'alta' : 'inmediata') : null}
-					enCarrito={carrito.items.find((i) => i.id === libro.id)?.quantity ?? 0}
+					enCarrito={carrito.items.find((item) => item.id === libro.id)?.quantity ?? 0}
 					onAgregar={carrito.agregar}
 				/>
 			))}

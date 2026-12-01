@@ -3,7 +3,7 @@ import { Icon } from './Icon';
 
 const UMBRAL = 40;
 
-export const ImageCarousel = ({ images, alt }) => {
+export const ImageCarousel = ({ images, alt, prioridad  }) => {
 	const [index, setIndex] = useState(0);
 	const inicio = useRef({ x: 0, y: 0 });
 	const total = images.length;
@@ -53,8 +53,8 @@ export const ImageCarousel = ({ images, alt }) => {
 				src={images[index]}
 				alt={`${alt} (${index + 1} de ${total})`}
 				draggable={false}
-				loading={prioridad && i === 0 ? 'eager' : 'lazy'}
-				fetchPriority={prioridad === 'alta' && i === 0 ? 'high' : 'auto'}
+				loading={prioridad && index === 0 ? 'eager' : 'lazy'}
+				fetchPriority={prioridad === 'alta' && index === 0 ? 'high' : 'auto'}
 			/>
 
 			{total > 1 && (
