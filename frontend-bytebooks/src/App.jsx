@@ -13,6 +13,7 @@ import { MisPedidos } from './pages/MisPedidos';
 import { Perfil } from './pages/Perfil';
 import { LibroDetalle } from './pages/LibroDetalle';
 import { Notificaciones } from './pages/Notificaciones';
+import { VerificarEmail } from './pages/VerificarEmail';
 
 
 const SoloInvitados = ({ children }) => {
@@ -113,6 +114,14 @@ function App() {
 							<Registro />
 						</SoloInvitados>
 					}
+				/>
+				<Route 
+					path='/verificar-email' 
+					element={
+						<RequiereSesion>
+							<VerificarEmail />
+						</RequiereSesion>
+					} 
 				/>
 				<Route
 					path='/deseados'

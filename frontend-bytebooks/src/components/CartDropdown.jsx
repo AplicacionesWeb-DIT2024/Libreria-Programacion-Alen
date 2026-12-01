@@ -74,6 +74,13 @@ export const CartDropdown = ({ carrito, onCerrar }) => {
 			navigate('/login', { state: { desde: location.pathname + location.search, motivo: 'checkout' } });
 			return;
 		}
+		if (usuario?.emailVerificado === false) {
+			onCerrar?.();
+			navigate('/verificar-email', {
+				state: { desde: location.pathname + location.search, motivo: 'checkout' },
+			});
+			return;
+		}
 
 		if (pedido) {
 			setProcesando(true);
@@ -122,6 +129,14 @@ export const CartDropdown = ({ carrito, onCerrar }) => {
 
 			window.location.href = datos.init_point;
 		} catch (err) {
+			if (err.status === 403 && err.datos?.codigo === 'email_no_verificado') {
+				setProcesando(false);
+				setConfirmando(false);
+				onCerrar?.();
+				navigate('/verificar-email', { state: { desde: location.pathname + location.search, motivo: 'checkout' } });
+				return;
+			}
+
 			setProcesando(false);
 
 			const erroresDomicilio = Object.fromEntries(

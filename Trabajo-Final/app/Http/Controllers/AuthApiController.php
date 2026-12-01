@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\RegistroClienteRequest;
 use App\Http\Requests\EditarClienteRequest;
 use App\Http\Requests\CambiarPasswordRequest;
+use \App\Services\CodigoVerificacionEmail;
 
 
 class AuthApiController extends Controller
@@ -70,6 +71,13 @@ class AuthApiController extends Controller
                     $cliente->foto_perfil_public_id = $foto->getPublicId();
                 }
                 $cliente->save();
+
+
+                try {
+                    CodigoVerificacionEmail::enviar($user);
+                } catch (\Throwable $error) {
+                    report($error);
+                }
                 $token = $user->createToken('react')->plainTextToken;
 
                 return [$user, $token];
@@ -126,9 +134,10 @@ class AuthApiController extends Controller
         }
         $publicIdViejo = $cliente->foto_perfil_public_id;
         $cambiaFoto = $foto || $eliminarFoto;
+        $cambiaEmail = array_key_exists('email', $datos) && mb_strtolower($datos['email']) !== mb_strtolower($user->email);
 
         try {
-            DB::transaction(function () use ($user, $cliente, $datos, $foto, $eliminarFoto) {
+            DB::transaction(function () use ($user, $cliente, $datos, $foto, $eliminarFoto, $cambiaEmail) {
                 $camposUser = [
                     'nombre'   => 'name',
                     'apellido' => 'apellido',
@@ -139,6 +148,9 @@ class AuthApiController extends Controller
                     if (array_key_exists($campo, $datos)) {
                         $user->{$columna} = $datos[$campo];
                     }
+                }
+                if ($cambiaEmail) {
+                    $user->email_verified_at = null;
                 }
                 $user->usuario_modificacion = $user->id;
                 $user->save();
@@ -195,9 +207,18 @@ class AuthApiController extends Controller
             }
         }
 
+        if ($cambiaEmail) {
+            try {
+                CodigoVerificacionEmail::enviar($user);
+            } catch (\Throwable $error) {
+                report($error);
+            }
+        }
+
         return response()->json([
-            'message' => 'Perfil actualizado.',
-            'user'    => $user->fresh('cliente'),
+            'message' => $cambiaEmail ? 'Perfil actualizado. Le enviamos un código a su email nuevo para verificarlo.' : 'Perfil actualizado.',
+            'user' => $user->fresh('cliente'),
+            'verificar_email' => $cambiaEmail,
         ]);
     }
 

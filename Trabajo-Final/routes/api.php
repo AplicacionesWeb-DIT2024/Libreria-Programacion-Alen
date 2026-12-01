@@ -6,6 +6,7 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\AuthApiController;
 use App\Http\Controllers\ListaDeseadosController;
+use App\Http\Controllers\VerificacionEmailController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
@@ -37,6 +38,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('notificaciones/{id}/leida', [NotificacionController::class, 'marcarLeida']);
     Route::post('notificaciones/suscripcion', [NotificacionController::class, 'suscribir']);
     Route::delete('notificaciones/desuscripcion', [NotificacionController::class, 'desuscribir']);
+    Route::post('verificacion/enviar', [VerificacionEmailController::class, 'enviar'])->middleware('throttle:5,1');
+    Route::post('verificacion/verificar', [VerificacionEmailController::class, 'verificar'])->middleware('throttle:10,1');
 });
 
 

@@ -326,10 +326,10 @@ export const LibroDetalle = ({ carrito }) => {
 			<Pestanias pestanias={pestanias} />
 
 			{relacionados.autor && (
-				<CarruselLibros titulo={`Más libros de ${relacionados.autor.nombre}`} libros={relacionados.autor.libros} pasos={pasos} directo={directo} />
+				<CarruselLibros titulo={`Más libros del mismo autor`} libros={relacionados.autor.libros} pasos={pasos} directo={directo} />
 			)}
 			{relacionados.editorial && (
-				<CarruselLibros titulo={`Más libros de ${relacionados.editorial.nombre}`} libros={relacionados.editorial.libros} pasos={pasos} directo={directo} />
+				<CarruselLibros titulo={`Más libros de la misma editorial`} libros={relacionados.editorial.libros} pasos={pasos} directo={directo} />
 			)}
 		</main>
 	);

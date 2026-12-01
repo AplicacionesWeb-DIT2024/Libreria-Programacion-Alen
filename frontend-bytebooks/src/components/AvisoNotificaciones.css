@@ -1,0 +1,78 @@
+.aviso-notif {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 90;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 12px 14px;
+	width: min(420px, calc(100vw - 40px));
+	padding: 18px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-md);
+	animation: aviso-notif-entra 0.3s ease-out;
+}
+
+@keyframes aviso-notif-entra {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+.aviso-notif-icono {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--brand-50);
+	color: var(--brand-700);
+	animation: aviso-notif-campana 1.2s ease-in-out 0.4s 2;
+}
+
+@keyframes aviso-notif-campana {
+	0%, 100% { transform: rotate(0); }
+	20% { transform: rotate(14deg); }
+	40% { transform: rotate(-12deg); }
+	60% { transform: rotate(8deg); }
+	80% { transform: rotate(-4deg); }
+}
+
+.aviso-notif-texto strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 15px;
+}
+
+.aviso-notif-texto p {
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--ink-2);
+}
+
+.aviso-notif-acciones {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.aviso-notif-acciones .btn {
+	padding: 9px 18px;
+}
+
+@media (max-width: 560px) {
+	.aviso-notif {
+		left: 12px;
+		right: 12px;
+		bottom: 12px;
+		width: auto;
+	}
+
+	.aviso-notif-acciones .btn {
+		flex: 1;
+	}
+}
