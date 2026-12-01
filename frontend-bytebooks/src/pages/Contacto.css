@@ -1,0 +1,161 @@
+.contacto-page {
+	max-width: var(--max);
+	margin: 0 auto;
+	padding: 28px 20px 64px;
+	min-height: calc(100vh - var(--header-h));
+}
+
+.contacto-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+	gap: 28px;
+	align-items: stretch;
+	margin-top: 12px;
+}
+
+.contacto-info {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 28px;
+}
+
+.contacto-info h1 {
+	font-family: var(--pixel);
+	font-size: clamp(16px, 2.4vw, 22px);
+	font-weight: 400;
+	line-height: 1.6;
+}
+
+.contacto-intro {
+	color: var(--muted);
+	margin: 6px 0 22px;
+}
+
+.contacto-datos {
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.contacto-dato {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+}
+
+.contacto-dato-icono {
+	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--brand-50);
+	color: var(--brand-700);
+}
+
+.contacto-dato h2 {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-bottom: 2px;
+}
+
+.contacto-dato a {
+	color: var(--brand-700);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.contacto-dato a:hover {
+	text-decoration: underline;
+}
+
+.contacto-ayuda {
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.contacto-horarios div {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.contacto-horarios dt {
+	font-weight: 700;
+}
+
+.contacto-horarios dt::after {
+	content: ':';
+}
+
+.contacto-acciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 26px;
+}
+
+.contacto-mapa {
+	min-height: 420px;
+	border-radius: var(--radius);
+	border: 1px solid var(--border);
+	overflow: hidden;
+	background: var(--brand-50);
+}
+
+.contacto-mapa iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 420px;
+	border: 0;
+}
+
+.contacto-mapa-offline {
+	height: 100%;
+	min-height: 420px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 20px;
+	text-align: center;
+	color: var(--brand-700);
+}
+
+.contacto-mapa-offline p {
+	font-weight: 700;
+}
+
+.contacto-mapa-offline span {
+	color: var(--muted);
+	font-size: 14px;
+}
+
+@media (max-width: 860px) {
+	.contacto-grid {
+		grid-template-columns: 1fr;
+		gap: 18px;
+	}
+
+	.contacto-info {
+		padding: 22px 18px;
+	}
+
+	.contacto-mapa,
+	.contacto-mapa iframe,
+	.contacto-mapa-offline {
+		min-height: 300px;
+	}
+
+	.contacto-acciones .btn {
+		flex: 1;
+	}
+}

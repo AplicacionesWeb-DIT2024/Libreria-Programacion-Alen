@@ -14,6 +14,7 @@ import { Perfil } from './pages/Perfil';
 import { LibroDetalle } from './pages/LibroDetalle';
 import { Notificaciones } from './pages/Notificaciones';
 import { VerificarEmail } from './pages/VerificarEmail';
+import { Contacto } from './pages/Contacto';
 
 
 const SoloInvitados = ({ children }) => {
@@ -158,10 +159,18 @@ function App() {
 						<LibroDetalle carrito={carrito} />
 					} 
 				/>
+				<Route path='/contacto' 
+					element={
+						<Contacto />
+					} 
+				/>
 				<Route path='*' element={<Navigate to='/' replace />} />
 			</Routes>
 
 			<footer className='site-footer'>
+				<nav className='footer-links'>
+					<Link to='/contacto'>Contacto</Link>
+				</nav>
 				<p>© {new Date().getFullYear()} ByteBooks · Libros de programación</p>
 			</footer>
 		</>
