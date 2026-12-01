@@ -12,7 +12,7 @@ import { Campana } from './Campana';
 import './BuscadorHeader.css';
 import { useCerrarAlSalir } from '../hooks/useCerrarAlSalir';
 import { AvisoVerificarEmail } from './AvisoVerificarEmail';
-
+import { AvisoNotificaciones } from './AvisoNotificaciones';
 
 
 export const Header = ({ carrito }) => {
@@ -142,6 +142,7 @@ export const Header = ({ carrito }) => {
 				</div>
 			</header>
 			<AvisoVerificarEmail />
+			{usuario && <AvisoNotificaciones />}
 		</>
 	);
 	
