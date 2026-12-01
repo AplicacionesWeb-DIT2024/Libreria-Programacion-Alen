@@ -16,6 +16,7 @@ const esIphoneSinInstalar = () =>
 
 const ActivarPush = ({ token }) => {
 	const mostrarToast = useToast();
+	const enLinea = useConexion();
 	const [estado, setEstado] = useState('cargando'); 
 	const [activando, setActivando] = useState(false);
 
