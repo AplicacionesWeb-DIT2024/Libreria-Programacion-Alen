@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useCerrarAlSalir } from '../hooks/useCerrarAlSalir';
 import { useNotificaciones } from '../hooks/useNotificaciones';
-import { activarPush, estaSuscripto, permisoPush, sincronizarPush } from '../utils/Push';
+import { activarPush, avisarCambioPush, estaSuscripto, permisoPush, sincronizarPush } from '../utils/Push';
 import { Icon } from './Icon';
 import { ItemNotificacion } from './ItemNotificacion';
 import './Campana.css';
@@ -27,6 +27,8 @@ const ActivarPush = ({ token }) => {
 
 	useEffect(() => {
 		revisar();
+		window.addEventListener('push-estado', revisar);
+		return () => window.removeEventListener('push-estado', revisar);
 	}, [revisar]);
 
 	const activar = async () => {
@@ -38,7 +40,7 @@ const ActivarPush = ({ token }) => {
 			mostrarToast('No se pudieron activar las notificaciones. Intente de nuevo.', { tipo: 'error' });
 		} finally {
 			setActivando(false);
-			revisar();
+			avisarCambioPush();
 		}
 	};
 
@@ -131,7 +133,7 @@ export const Campana = () => {
 						<div className='notif-vacio'>
 							<Icon name='bell' size={36} strokeWidth={1.2} />
 							<p>No tiene notificaciones</p>
-							<span>En este sector se avisará cuando cambie el estado de sus pedidos o un libro de su lista vuelva a estar disponible.</span>
+							<span>En este sector se le avisará cuando cambie el estado de sus pedidos o vuelva a estar disponible un libro de su lista de deseados.</span>
 						</div>
 					) : (
 						<ul className='notif-lista'>

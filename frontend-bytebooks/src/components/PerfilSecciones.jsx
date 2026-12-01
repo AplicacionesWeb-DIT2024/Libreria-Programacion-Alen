@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useFormulario } from '../hooks/useFormulario';
+import { useNavigate } from 'react-router-dom';
 import { cambiarPasswordApi, editarPerfilApi } from '../services/api';
 import { Campo, InputPassword } from './Campo';
 import { Icon } from './Icon';
@@ -244,6 +245,7 @@ export const SeccionPersonales = ({ perfil, onGuardado, onCambios }) => {
 
 
 export const SeccionCuenta = ({ perfil, onGuardado, onCambios }) => {
+	const navigate = useNavigate();
 	const form = useFormulario(formularioCuenta(perfil), validarCampo);
 	const { formRef, guardando, errorGeneral, setErrorGeneral, guardar } = useSeccion({
 		form,
@@ -257,12 +259,15 @@ export const SeccionCuenta = ({ perfil, onGuardado, onCambios }) => {
 		guardar({
 			mensajeOk: 'Los datos de su cuenta se han guardado correctamente.',
 			enviar: async (token) => {
-				const { user } = await editarPerfilApi(
+				const { user, verificar_email: verificarEmail } = await editarPerfilApi(
 					{ username: limpiar(datos.username), email: String(datos.email).trim().toLowerCase() },
 					token,
 				);
 				onGuardado(user);
 				form.reiniciar(formularioCuenta(user));
+				if (verificarEmail) {
+					navigate('/verificar-email', { state: { desde: '/perfil?seccion=cuenta', recienEnviado: true } });
+				}
 			},
 		});
 	};

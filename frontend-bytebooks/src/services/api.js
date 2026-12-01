@@ -122,3 +122,8 @@ export const suscribirPushApi = (suscripcion, token) =>
 
 export const desuscribirPushApi = (endpoint, token) =>
 	request('/notificaciones/desuscripcion', { method: 'DELETE', body: { endpoint }, token });
+
+export const enviarCodigoApi = (token) => request('/verificacion/enviar', { method: 'POST', token });
+
+export const verificarCodigoApi = (codigo, token) =>
+	request('/verificacion/verificar', { method: 'POST', body: { codigo }, token });

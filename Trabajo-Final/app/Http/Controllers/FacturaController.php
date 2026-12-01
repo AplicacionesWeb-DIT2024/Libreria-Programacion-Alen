@@ -147,6 +147,12 @@ class FacturaController extends Controller
     
     public function store(Request $request)
     {
+        if (!$request->user()->email_verified_at) {
+            return response()->json([
+                'message' => 'Verifique su email para poder comprar.',
+                'codigo'  => 'email_no_verificado',
+            ], 403);
+        }
         $cliente = $request->user();
         if (!$cliente->isCliente() || !$cliente->activo) {
             return response()->json(['error' => 'El usuario no posee permisos para realizar esta acción'], 403);

@@ -103,8 +103,11 @@ export const Registro = () => {
 			payload.pais_telefono = telefono ? datos.pais_telefono : null;
 
 			const nuevo = await registrar(aFormData({ ...payload, foto_perfil: foto }));
-			mostrarToast(`¡Bienvenido/a, ${nuevo.nombre}! Su cuenta fue creada.`);
-			navigate(location.state?.desde ?? '/', { replace: true });
+			mostrarToast(`¡Bienvenido/a, ${nuevo.nombre}! Acabamos de enviarle un código de verificación a su email.`);
+			navigate('/verificar-email', {
+				replace: true,
+				state: { desde: location.state?.desde ?? '/', recienEnviado: true },
+			});
 		} catch (err) {
 			if (Object.keys(err.errores ?? {}).length) {
 				const delServidor = Object.fromEntries(

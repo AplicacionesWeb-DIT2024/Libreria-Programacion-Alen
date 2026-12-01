@@ -29,6 +29,7 @@ const aSesion = ({ token, user }) => ({
 		email: user.email,
 		nombre: [user.name, user.apellido].filter(Boolean).join(' '),
 		cliente: user.cliente ?? null,
+		emailVerificado: Boolean(user.email_verified_at),
 	},
 });
 
