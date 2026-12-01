@@ -5,7 +5,6 @@ import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategi
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 
-const API = new URL(import.meta.env.VITE_API_URL, self.location.origin).href;
 const DIA = 24 * 60 * 60;
 
 self.skipWaiting();
@@ -25,7 +24,7 @@ registerRoute(
 	},
 );
 
-const esApi = (url) => url.href.startsWith(API);
+const esApi = (url) => url.pathname.startsWith('/api/');
 const conSesion = (request) => request.headers.has('Authorization');
 
 registerRoute(
