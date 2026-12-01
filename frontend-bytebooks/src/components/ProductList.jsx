@@ -17,7 +17,7 @@ const formatearAutores = (texto = '') => {
 	return `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}`;
 };
 
-export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
+export const ProductCard = ({ libro, enCarrito, onAgregar, prioridad  }) => {
 	const [recienAgregado, setRecienAgregado] = useState(false);
 	const navigate = useNavigate();
 	const urlDetalle = `/libro/${libro.id}`;
@@ -45,7 +45,7 @@ export const ProductCard = ({ libro, enCarrito, onAgregar }) => {
 	return (
 		<article className={`card ${disponible ? '' : 'card-no-disponible'} ${sinStock ? 'card-sin-stock' : ''}`}>
 			<figure className='card-media card-media-link' onClick={irAlDetalle}>
-				<ImageCarousel alt={libro.nombre} images={libro.imagenes} />
+				<ImageCarousel alt={libro.nombre} images={libro.imagenes} prioridad={prioridad} />
 				{!disponible && <span className='card-tag card-tag-no-disponible'>No disponible</span>}
 				{sinStock && <span className='sello-sin-stock'>Sin stock</span>}
 				<BotonDeseado libro={libro} />
@@ -152,6 +152,7 @@ export const ProductList = ({ libros, cargando, error, onReintentar, carrito, on
 				<ProductCard
 					key={libro.id}
 					libro={libro}
+					prioridad={i < 4 ? (i === 0 ? 'alta' : 'inmediata') : null}
 					enCarrito={carrito.items.find((i) => i.id === libro.id)?.quantity ?? 0}
 					onAgregar={carrito.agregar}
 				/>

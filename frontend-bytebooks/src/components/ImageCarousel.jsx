@@ -53,7 +53,8 @@ export const ImageCarousel = ({ images, alt }) => {
 				src={images[index]}
 				alt={`${alt} (${index + 1} de ${total})`}
 				draggable={false}
-				loading='lazy'
+				loading={prioridad && i === 0 ? 'eager' : 'lazy'}
+				fetchPriority={prioridad === 'alta' && i === 0 ? 'high' : 'auto'}
 			/>
 
 			{total > 1 && (
