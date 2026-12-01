@@ -13,6 +13,9 @@ use App\Models\Subcategoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use App\Enums\EstadoFactura;
+use App\Models\DetalleFactura;
+use App\Models\Factura;
 use App\Services\AvisoLibros;
 
 
@@ -41,14 +44,19 @@ class LibroController extends Controller
     }
 
 
-    public function index_api() {
+      public function index_api(){
         $libros = $this->librosVisibles()
-            ->orderBy('nombre', 'asc')
+            ->addSelect([
+                'vendidos' => DetalleFactura::selectRaw('COALESCE(SUM(cantidad), 0)')
+                    ->whereColumn('libro', 'libros.id')
+                    ->whereIn('factura', Factura::select('id')->whereIn('estado', EstadoFactura::pagados())),
+            ])
+            ->orderByDesc('vendidos')
+            ->orderByDesc('id') 
             ->get()
             ->map(fn (Libro $libro) => $this->formatoTienda($libro));
 
         return response()->json($libros, 200);
-
     }
 
 

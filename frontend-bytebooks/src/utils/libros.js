@@ -65,6 +65,7 @@ export const OPCIONES_ORDEN = [
 	{ valor: 'editorial-asc', texto: 'Editorial: A → Z' },
 	{ valor: 'editorial-desc', texto: 'Editorial: Z → A' },
 	{ valor: 'nombre-asc', texto: 'Título: A → Z' },
+	{ valor: 'nombre-desc', texto: 'Título: Z → A' },
 ];
 
 export const filtrarLibros = (libros, busqueda, filtros) => {
@@ -92,10 +93,51 @@ const comparar = {
 	'editorial-asc': (a, b) => a.editorial.localeCompare(b.editorial, 'es'),
 	'editorial-desc': (a, b) => b.editorial.localeCompare(a.editorial, 'es'),
 	'nombre-asc': (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+	'nombre-desc': (a, b) => b.nombre.localeCompare(a.nombre, 'es'),
 };
 
-export const ordenarLibros = (libros, orden) => {
-	const ordenados = comparar[orden] ? [...libros].sort(comparar[orden]) : [...libros];
+
+const CAMPOS_RELEVANCIA = [
+	[(l) => l.nombre, 10],
+	[(l) => l.autor, 6],
+	[(l) => l.editorial, 3],
+	[(l) => `${l.categoria} ${l.subcategoria}`, 2],
+];
+
+const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const coincidencia = (texto, palabra) => {
+	if (!texto.includes(palabra)) return 0;
+	const p = escaparRegex(palabra);
+	if (new RegExp(`(^|[^a-z0-9])${p}($|[^a-z0-9])`).test(texto)) return 1;
+	if (new RegExp(`(^|[^a-z0-9])${p}`).test(texto)) return 0.7;
+	return 0.4;
+};
+
+const puntaje = (libro, q) => {
+	const campos = CAMPOS_RELEVANCIA.map(([leer, peso]) => [sinTildes(leer(libro)), peso]);
+	let total = 0;
+	for (const palabra of q.split(/\s+/).filter(Boolean)) {
+		total += Math.max(...campos.map(([texto, peso]) => peso * coincidencia(texto, palabra)));
+	}
+	const titulo = campos[0][0];
+	if (titulo === q) total += 30;
+	else if (coincidencia(titulo, q) === 1) total += 15;
+	else if (titulo.startsWith(q)) total += 8;
+	return total;
+};
+
+export const ordenarLibros = (libros, orden, busqueda = '') => {
+	const q = sinTildes(busqueda);
+	let ordenados;
+	if (comparar[orden]) {
+		ordenados = [...libros].sort(comparar[orden]);
+	} else if (q) {
+		const puntos = new Map(libros.map((l) => [l.id, puntaje(l, q)]));
+		ordenados = [...libros].sort((a, b) => puntos.get(b.id) - puntos.get(a.id));
+	} else {
+		ordenados = [...libros];
+	}
 	return ordenados.sort((a, b) => Number(a.sin_stock === true) - Number(b.sin_stock === true));
 };
 
