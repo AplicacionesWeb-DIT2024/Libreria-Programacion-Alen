@@ -31,10 +31,16 @@ export const Header = ({ carrito }) => {
 
 	const cerrarSesion = async () => {
 		setCerrando(true);
-		await logout();
-		setCerrando(false);
-		setMenuUsuario(false);
-		mostrarToast('Ha cerrado sesión. ¡Hasta pronto!');
+		try {
+			await logout();
+			mostrarToast('Ha cerrado sesión. ¡Hasta pronto!');
+		} catch (err) {
+			console.error('Error al cerrar sesión', err);
+			mostrarToast('No se pudo cerrar la sesión. Intente de nuevo.', { tipo: 'error' });
+		} finally {
+			setCerrando(false);
+			setMenuUsuario(false);
+		}
 	};
 
 	return (
