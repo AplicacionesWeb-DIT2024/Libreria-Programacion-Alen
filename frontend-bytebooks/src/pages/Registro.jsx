@@ -9,6 +9,7 @@ import { PAIS_POR_DEFECTO, buscarPais, limpiarTelefono } from '../utils/Paises';
 import {limpiar, aFormData, validarFoto, PROVINCIAS,fechaMaximaNacimiento,prepararRegistro,requisitosPassword,validarCampo,validarRegistro,} from '../utils/validaciones';
 import './Auth.css';
 import { useToast } from '../context/ToastContext';
+import { useConexion } from '../hooks/useConexion';
 
 const INICIAL = {
 	nombre: '',
@@ -30,6 +31,7 @@ const INICIAL = {
 
 export const Registro = () => {
 	const { registrar } = useAuth();
+	const enLinea = useConexion();
 	const mostrarToast = useToast();
 	const navigate = useNavigate();
 	const formRef = useRef(null);
@@ -309,8 +311,8 @@ export const Registro = () => {
 						</div>
 					</fieldset>
 
-					<button type='submit' className='btn btn-primary btn-block auth-submit' disabled={enviando}>
-						{enviando ? 'Creando tu cuenta…' : 'Crear cuenta'}
+					<button type='submit' className='btn btn-primary btn-block auth-submit' disabled={enviando || !enLinea}>
+						{!enLinea ? 'Sin conexión' : enviando ? 'Creando tu cuenta…' : 'Crear cuenta'}
 					</button>
 				</form>
 

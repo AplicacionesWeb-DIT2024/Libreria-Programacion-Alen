@@ -5,10 +5,12 @@ import { Campo, InputPassword, ariaCampo } from '../components/Campo';
 import { Icon } from '../components/Icon';
 import { useToast } from '../context/ToastContext';
 import './Auth.css';
+import { useConexion } from '../hooks/useConexion';
 
 
 export const Login = () => {
 	const { login } = useAuth();
+	const enLinea = useConexion();
 	const mostrarToast = useToast();
 	const navigate = useNavigate();
 	const location = useLocation();
@@ -97,8 +99,8 @@ export const Login = () => {
 						/>
 					</Campo>
 
-					<button type='submit' className='btn btn-primary btn-block auth-submit' disabled={enviando}>
-						{enviando ? 'Ingresando…' : 'Iniciar sesión'}
+					<button type='submit' className='btn btn-primary btn-block auth-submit' disabled={enviando || !enLinea}>
+						{!enLinea ? 'Sin conexión' : enviando ? 'Ingresando…' : 'Iniciar sesión'}
 					</button>
 				</form>
 

@@ -6,6 +6,8 @@ import { Icon } from '../components/Icon';
 import { ItemNotificacion } from '../components/ItemNotificacion';
 import '../components/Campana.css';
 import './Notificaciones.css';
+import { useConexion } from '../hooks/useConexion';
+
 
 const POR_PAGINA = 20;
 
@@ -29,6 +31,7 @@ const agrupar = (lista) =>
 
 export const Notificaciones = () => {
 	const { token } = useAuth();
+	const enLinea = useConexion();
 	const navigate = useNavigate();
 	const [pestania, setPestania] = useState('todas'); 
 	const [lista, setLista] = useState([]);
@@ -112,7 +115,7 @@ export const Notificaciones = () => {
 						<p>{noLeidas === 0 ? 'Está al día' : noLeidas === 1 ? '1 sin leer' : `${noLeidas} sin leer`}</p>
 					)}
 				</div>
-				{noLeidas > 0 && (
+				{noLeidas > 0 && enLinea &&  (
 					<button type='button' className='notif-marcar' onClick={marcarTodas}>
 						Marcar todas como leídas
 					</button>

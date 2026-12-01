@@ -7,6 +7,7 @@ import { GaleriaLibro } from '../components/GaleriaLibro';
 import { CarruselLibros } from '../components/CarruselLibros';
 import { formatearPrecio, normalizarLibro } from '../utils/libros';
 import './LibroDetalle.css';
+import { useConexion } from '../hooks/useConexion';
 
 const POCO_STOCK = 3;
 const textoStock = (stock) => (stock === 1 ? 'Queda 1 disponible' : `Quedan ${stock} disponibles`);
@@ -74,6 +75,7 @@ export const LibroDetalle = ({ carrito }) => {
 	const [intento, setIntento] = useState(0);
 	const [cantidad, setCantidad] = useState(1);
 	const [recienAgregado, setRecienAgregado] = useState(false);
+	const enLinea = useConexion();
 
 	useEffect(() => {
 		const ctrl = new AbortController();
@@ -83,10 +85,15 @@ export const LibroDetalle = ({ carrito }) => {
 		getLibroApi(id, ctrl.signal)
 			.then((data) => setLibro(normalizarLibro(data)))
 			.catch((err) => {
-				if (err.name !== 'AbortError') setError({ status: err.status, mensaje: err.message });
+				if (err.name !== 'AbortError') 
+					setError({ status: navigator.onLine ? err.status : 'offline', mensaje: err.message });
 			});
 		return () => ctrl.abort();
 	}, [id, intento]);
+
+	useEffect(() => {
+		if (enLinea && error?.status === 'offline') setIntento((n) => n + 1);
+	}, [enLinea, error]);
 
 	useEffect(() => {
 		if (!libro) return;
@@ -107,6 +114,19 @@ export const LibroDetalle = ({ carrito }) => {
 			<Icon name='arrowLeft' size={18} /> Volver al catálogo
 		</button>
 	);
+
+	if (error?.status === 'offline') {
+		return (
+			<main className='detalle-page'>
+				{Volver}
+				<div className='state'>
+					<Icon name='cloudOff' size={48} strokeWidth={1.2} />
+					<h3>Este libro no está disponible sin conexión</h3>
+					<p>Solo se guardan los libros que ya visitó. Se cargará solo cuando vuelva la conexión.</p>
+				</div>
+			</main>
+		);
+	}
 
 	if (error) {
 		const noExiste = error.status === 404;

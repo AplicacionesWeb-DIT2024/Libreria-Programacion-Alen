@@ -6,6 +6,7 @@ import { formatearPrecio } from '../utils/libros';
 import { useCuentaRegresiva } from '../hooks/useCuentaRegresiva';
 import { crearPedidoApi } from '../services/api';
 import { ModalConfirmacion } from './ModalConfirmacion';
+import { useConexion } from '../hooks/useConexion';
 import {
 	CAMPOS_DOMICILIO,
 	DOMICILIO_VACIO,
@@ -23,6 +24,7 @@ export const CartDropdown = ({ carrito, onCerrar }) => {
 	const { usuario, token } = useAuth();
 	const navigate = useNavigate();
 	const location = useLocation();
+	const enLinea = useConexion();
 
 	const [procesando, setProcesando] = useState(false);
 	const [error, setError] = useState('');
@@ -241,14 +243,19 @@ export const CartDropdown = ({ carrito, onCerrar }) => {
 					type='button'
 					className='btn btn-primary btn-block'
 					onClick={finalizarCompra}
-					disabled={procesando}
+					disabled={procesando || !enLinea}
 				>
 					{procesando
 						? 'Redirigiendo a Mercado Pago…'
-						: pedido
+						: !enLinea
+							? 'Sin conexión'
+							: pedido
 							? `Reintentar pago (${tiempoRestante})`
 							: 'Finalizar compra'}
 				</button>
+				{!enLinea && (
+					<p className='cart-login-hint'>El carrito queda guardado. Podrá pagar cuando vuelva la conexión.</p>
+				)}
 				{pedido && (
 					<p className='cart-login-hint'>
 						Si modifica o vacía el carrito, el pedido pendiente se cancela.

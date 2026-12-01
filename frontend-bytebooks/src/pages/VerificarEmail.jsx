@@ -6,6 +6,7 @@ import { enviarCodigoApi, verificarCodigoApi } from '../services/api';
 import { Icon } from '../components/Icon';
 import './Auth.css';
 import './VerificarEmail.css';
+import { useConexion } from '../hooks/useConexion';
 
 const LARGO = 6;
 const VACIO = Array(LARGO).fill('');
@@ -15,6 +16,7 @@ export const VerificarEmail = () => {
 	const mostrarToast = useToast();
 	const navigate = useNavigate();
 	const location = useLocation();
+    const enLinea = useConexion();
 	const destino = location.state?.desde ?? '/';
 	const porCompra = location.state?.motivo === 'checkout';
 
@@ -40,7 +42,7 @@ export const VerificarEmail = () => {
 	}, [espera]);
 
 	const verificar = async (codigo) => {
-		if (codigo.length !== LARGO || verificando) return;
+		if (codigo.length !== LARGO || verificando || !navigator.onLine) return;
 		setVerificando(true);
 		setError('');
 		try {
@@ -153,15 +155,15 @@ export const VerificarEmail = () => {
 					<button
 						type='submit'
 						className='btn btn-primary btn-block auth-submit'
-						disabled={verificando || digitos.some((d) => !d)}
+						disabled={verificando || !enLinea || digitos.some((d) => !d)}
 					>
-						{verificando ? 'Verificando…' : 'Verificar'}
+						{!enLinea ? 'Sin conexión' : verificando ? 'Verificando…' : 'Verificar'}
 					</button>
 				</form>
 
 				<div className='verificar-pie'>
 					<p>¿No le llegó el código? Revise la carpeta de spam o</p>
-					<button type='button' className='verificar-reenviar' onClick={reenviar} disabled={espera > 0 || enviando}>
+					<button type='button' className='verificar-reenviar' onClick={reenviar} disabled={espera > 0 || enviando || !enLinea}>
 						{enviando ? 'Enviando…' : espera > 0 ? `reenviar código (${mmss})` : 'reenviar código'}
 					</button>
 					<p className='verificar-otro'>

@@ -19,9 +19,11 @@ import {
 	validarCampo,
 	validarFoto,
 } from '../utils/validaciones';
+import { useConexion } from '../hooks/useConexion';
 
 
 export const formularioPersonales = (user) => {
+	const enLinea = useConexion();
 	const c = user.cliente ?? {};
 	const pais = c.pais_telefono || PAIS_POR_DEFECTO;
 	return {
@@ -106,18 +108,22 @@ const ErrorGeneral = ({ mensaje }) =>
 		</div>
 	) : null;
 
-const Acciones = ({ modificado, guardando, onDescartar, texto = 'Guardar cambios', textoGuardando = 'Guardando…' }) => (
-	<div className='perfil-acciones'>
-		{onDescartar && (
-			<button type='button' className='btn btn-ghost' onClick={onDescartar} disabled={!modificado || guardando}>
-				Descartar
+const Acciones = ({ modificado, guardando, onDescartar, texto = 'Guardar cambios', textoGuardando = 'Guardando…' }) => {
+	const enLinea = useConexion();
+	return (
+		<div className='perfil-acciones'>
+			{!enLinea && <p className='perfil-nota'>Necesita conexión para guardar los cambios.</p>}
+			{onDescartar && (
+				<button type='button' className='btn btn-ghost' onClick={onDescartar} disabled={!modificado || guardando}>
+					Descartar
+				</button>
+			)}
+			<button type='submit' className='btn btn-primary' disabled={!modificado || guardando || !enLinea}>
+				{guardando ? textoGuardando : texto}
 			</button>
-		)}
-		<button type='submit' className='btn btn-primary' disabled={!modificado || guardando}>
-			{guardando ? textoGuardando : texto}
-		</button>
-	</div>
-);
+		</div>
+	);
+};
 
 
 export const SeccionPersonales = ({ perfil, onGuardado, onCambios }) => {

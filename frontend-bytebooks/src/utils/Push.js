@@ -13,10 +13,11 @@ export const permisoPush = () => (soportaPush() ? Notification.permission : 'no-
 
 export const registrarServiceWorker = () => {
 	if (!('serviceWorker' in navigator)) return;
+	const dev = import.meta.env.DEV;
 	window.addEventListener('load', () => {
-		navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((err) => {
-			console.error('No se pudo registrar el service worker', err);
-		});
+		navigator.serviceWorker
+			.register(dev ? '/dev-sw.js?dev-sw' : '/sw.js', { type: dev ? 'module' : 'classic', updateViaCache: 'none' })
+			.catch((err) => console.error('No se pudo registrar el service worker', err));
 	});
 };
 
