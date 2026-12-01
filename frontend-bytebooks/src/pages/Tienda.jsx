@@ -60,7 +60,7 @@ export const Tienda = ({ carrito }) => {
 	const opciones = useMemo(() => obtenerOpciones(libros, filtros.categoria), [libros, filtros.categoria]);
 
 	const resultado = useMemo(
-		() => ordenarLibros(filtrarLibros(libros, busquedaDiferida, filtros), orden),
+		() => ordenarLibros(filtrarLibros(libros, busquedaDiferida, filtros), orden, busquedaDiferida),
 		[libros, busquedaDiferida, filtros, orden],
 	);
 
