@@ -20,6 +20,7 @@ const ORDENES = [
 	{ valor: 'precio-asc', texto: 'Precio: menor a mayor' },
 	{ valor: 'precio-desc', texto: 'Precio: mayor a menor' },
 	{ valor: 'nombre-asc', texto: 'Título: A → Z' },
+	{ valor: 'nombre-desc', texto: 'Título: Z → A' }
 ];
 
 const fechaDe = (libro) => (libro.agregado_en ? new Date(libro.agregado_en).getTime() : 0);
@@ -30,6 +31,8 @@ const COMPARAR = {
 	'precio-asc': (a, b) => a.precio - b.precio,
 	'precio-desc': (a, b) => b.precio - a.precio,
 	'nombre-asc': (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+	'nombre-desc': (a, b) => b.nombre.localeCompare(a.nombre, 'es'),
+
 };
 
 const formatearAgregado = (iso) => {
