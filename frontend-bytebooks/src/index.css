@@ -266,6 +266,10 @@ a {
 .filters {
 	position: sticky;
 	top: calc(var(--header-h) + 20px);
+	max-height: calc(100vh - var(--header-h) - 40px);
+	max-height: calc(100dvh - var(--header-h) - 40px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
@@ -375,7 +379,11 @@ a {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	padding-top: 4px;
+	position: sticky;
+	bottom: 0;
+	margin: auto -20px -20px;
+	padding: 12px 20px 20px;
+	background: var(--surface);
 }
 
 .toolbar {
