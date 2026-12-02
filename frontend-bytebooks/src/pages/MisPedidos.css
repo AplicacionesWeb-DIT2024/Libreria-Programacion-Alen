@@ -116,6 +116,41 @@
 	grid-template-columns: auto 1fr auto;
 	align-items: center;
 	gap: 12px;
+	position: relative;
+	padding: 6px;
+	margin: -6px;
+	border-radius: var(--radius-sm);
+	transition: background-color 0.2s;
+}
+
+.pedido-item-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* El enlace del título se estira sobre toda la fila, así se puede tocar en cualquier parte */
+.pedido-item-link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.pedido-item-con-enlace:hover {
+	background: var(--bg);
+}
+
+.pedido-item-con-enlace:hover .pedido-item-link {
+	text-decoration: underline;
+}
+
+.pedido-item-link:focus-visible {
+	outline: none;
+}
+
+.pedido-item-con-enlace:has(.pedido-item-link:focus-visible) {
+	outline: 2px solid var(--brand-700);
+	outline-offset: 2px;
 }
 
 .pedido-item-precio {

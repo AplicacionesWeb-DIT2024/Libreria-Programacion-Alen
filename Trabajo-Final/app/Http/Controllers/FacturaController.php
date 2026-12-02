@@ -27,34 +27,39 @@ class FacturaController extends Controller
     public function index_api(Request $request){
         $cliente = $this->validarCliente($request);
 
-        $pedidos = Factura::where('cliente', $cliente->id)      
-            ->with(['detalles.datosLibro.categoria_perteneciente', 'historial'])                       
-            ->orderByDesc('created_at')                           
-            ->get()
-            ->map(fn (Factura $factura) => [
-                'id'        => $factura->id,
-                'fecha'     => $factura->fecha->toDateString(),
-                'hora'      => $factura->hora,
-                'estado'    => $factura->estado->value,          
-                'estado_texto' => $factura->estado->label(),     
-                'total'     => (float) $factura->precioTotal,
-                'cantidad'  => (int) $factura->cantidadTotal,
-                'domicilio' => $factura->domicilio_completo,
-                'items'     => $factura->detalles->map(fn ($detalle) => [
-                    'libro'           => $detalle->libro,
-                    'nombre'          => $detalle->datosLibro?->nombre ?? 'Libro no disponible',
-                    'imagen'          => $detalle->datosLibro?->imagen_original,
-                    'categoria' => $detalle->datosLibro?->categoria_perteneciente?->nombre,
-                    'cantidad'        => (int) $detalle->cantidad,
-                    'precio_unitario' => (float) $detalle->precio_unitario,
-                    'precio_total'    => (float) $detalle->precio_total,
-                ])->values(),
-                'historial'  => $factura->historial->map(fn ($cambio) => 
-                [    
-                    'estado' => $cambio->estado->value,
-                    'fecha'  => $cambio->created_at->toIso8601String(),
-                ])->values(),
-            ]);
+        $facturas = Factura::where('cliente', $cliente->id)
+            ->with(['detalles.datosLibro.categoria_perteneciente', 'historial'])
+            ->orderByDesc('created_at')
+            ->get();
+
+        $idsLibros = $facturas->flatMap(fn ($f) => $f->detalles->pluck('libro'))->unique();
+        $visibles  = Libro::visibles()->whereIn('libros.id', $idsLibros)->pluck('libros.id')->flip();
+
+        $pedidos = $facturas->map(fn (Factura $factura) => [
+            'id'           => $factura->id,
+            'fecha'        => $factura->fecha->toDateString(),
+            'hora'         => $factura->hora,
+            'estado'       => $factura->estado->value,
+            'estado_texto' => $factura->estado->label(),
+            'total'        => (float) $factura->precioTotal,
+            'cantidad'     => (int) $factura->cantidadTotal,
+            'domicilio'    => $factura->domicilio_completo,
+            'items'        => $factura->detalles->map(fn ($detalle) => [
+                'libro'           => $detalle->libro,
+                'nombre'          => $detalle->datosLibro?->nombre ?? 'Libro no disponible',
+                'imagen'          => $detalle->datosLibro?->imagen_original,
+                'categoria'       => $detalle->datosLibro?->categoria_perteneciente?->nombre,
+                'cantidad'        => (int) $detalle->cantidad,
+                'precio_unitario' => (float) $detalle->precio_unitario,
+                'precio_total'    => (float) $detalle->precio_total,
+                'disponible'      => isset($visibles[$detalle->libro]),
+            ])->values(),
+            'historial'    => $factura->historial->map(fn ($cambio) => [
+                'estado' => $cambio->estado->value,
+                'fecha'  => $cambio->created_at->toIso8601String(),
+            ])->values(),
+        ]);
+
         return response()->json($pedidos, 200);
     }
 

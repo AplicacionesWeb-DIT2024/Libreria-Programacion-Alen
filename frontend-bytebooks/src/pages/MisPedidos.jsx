@@ -89,7 +89,7 @@ const PagarPendiente = ({ pedido }) => {
 };
 
 const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
-	const [params] = useSearchParams();
+	const [params, setParams] = useSearchParams();
 	const destacado = params.get('pedido') === String(pedido.id); 
 	const [abierto, setAbierto] = useState(destacado);
 	const ref = useRef(null);
@@ -145,24 +145,35 @@ const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
 					<section className='pedido-bloque'>
 						<h3 className='pedido-subtitulo'>Libros del pedido</h3>
 						<ul className='pedido-items'>
-							{pedido.items.map((item) => (
-								<li key={item.libro} className='pedido-item'>
-									{item.imagen ? (
-										<img src={item.imagen} alt='' className='cart-thumb' loading='lazy' />
-									) : (
-										<span className='cart-thumb cart-thumb-empty'>
-											<Icon name='book' />
-										</span>
-									)}
-									<div className='pedido-item-info'>
-										<p className='cart-name'>{item.nombre}</p>
-										<p className='pedido-item-precio'>
-											{item.cantidad} × {formatearPrecio(item.precio_unitario)}
-										</p>
-									</div>
-									<strong>{formatearPrecio(item.precio_total)}</strong>
-								</li>
-							))}
+							{pedido.items.map((item) => {
+								const disponible = item.disponible !== false;
+								return (
+									<li key={item.libro} className={`pedido-item ${disponible ? 'pedido-item-con-enlace' : ''}`}>
+										{item.imagen ? (
+											<img src={item.imagen} alt='' className='cart-thumb' loading='lazy' />
+										) : (
+											<span className='cart-thumb cart-thumb-empty'>
+												<Icon name='book' />
+											</span>
+										)}
+										<div className='pedido-item-info'>
+											<p className='cart-name'>
+												{disponible ? (
+													<Link to={`/libro/${item.libro}`} className='pedido-item-link' onClick={() => setParams({ pedido: String(pedido.id) }, { replace: true })}>
+														{item.nombre}
+													</Link>
+												) : (
+													item.nombre
+												)}
+											</p>
+											<p className='pedido-item-precio'>
+												{item.cantidad} × {formatearPrecio(item.precio_unitario)}
+											</p>
+										</div>
+										<strong>{formatearPrecio(item.precio_total)}</strong>
+									</li>
+								);
+							})}
 						</ul>
 						<p className='pedido-domicilio'>Envío a: {pedido.domicilio}</p>
 					</section>
