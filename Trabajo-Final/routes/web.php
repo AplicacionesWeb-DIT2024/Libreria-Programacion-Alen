@@ -10,10 +10,6 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EstadisticasController;
 use App\Http\Controllers\FacturaController;
-
-
-use App\Models\Libro;
-use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,25 +30,25 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
 
     Route::get('admin/home', function() {
         return view('home');
-    }) -> name('home')->middleware('auth');
+    }) -> name('home');
 
     //Categorias
 
     Route::controller(CategoriaController::class) -> group(function() {
         
-        Route::get('admin/categorias', 'index') -> name('categorias.index')->middleware('auth');
+        Route::get('admin/categorias', 'index') -> name('categorias.index');
 
-        Route::get('admin/categorias/create','create') -> name('categorias.create')->middleware('auth');
+        Route::get('admin/categorias/create','create') -> name('categorias.create');
         
-        Route::post('admin/categorias/store', 'store') -> name('categorias.store')->middleware('auth');
+        Route::post('admin/categorias/store', 'store') -> name('categorias.store');
         
-        Route::get('admin/categorias/{categoria}/edit', 'edit') -> name('categorias.edit')->middleware('auth');
+        Route::get('admin/categorias/{categoria}/edit', 'edit') -> name('categorias.edit');
         
-        Route::put('admin/categorias/{categoria}','update') -> name('categorias.update')->middleware('auth');
+        Route::put('admin/categorias/{categoria}','update') -> name('categorias.update');
         
-        Route::delete('admin/categorias/{categoria}','delete') -> name('categorias.delete')->middleware('auth');
+        Route::delete('admin/categorias/{categoria}','delete') -> name('categorias.delete');
 
-        Route::patch('admin/categorias/{categoria}', 'activar')->name('categorias.activar')->middleware('auth');
+        Route::patch('admin/categorias/{categoria}', 'activar')->name('categorias.activar');
 
     });
 
@@ -62,28 +58,28 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
 
     Route::controller(SubcategoriaController::class) -> group(function() {
 
-        Route::get('admin/subcategorias','index') -> name('subcategorias.index')->middleware('auth');
+        Route::get('admin/subcategorias','index') -> name('subcategorias.index');
         
-        Route::get('admin/subcategorias/create', 'create') -> name('subcategorias.create')->middleware('auth');
+        Route::get('admin/subcategorias/create', 'create') -> name('subcategorias.create');
 
-        Route::post('admin/subcategorias/store','store') -> name('subcategorias.store')->middleware('auth');
+        Route::post('admin/subcategorias/store','store') -> name('subcategorias.store');
 
-        Route::get('admin/subcategorias/{subcategoria}/edit','edit') -> name('subcategorias.edit')->middleware('auth');
+        Route::get('admin/subcategorias/{subcategoria}/edit','edit') -> name('subcategorias.edit');
 
-        Route::put('admin/subcategorias/{subcategoria}', 'update') -> name('subcategorias.update')->middleware('auth');
+        Route::put('admin/subcategorias/{subcategoria}', 'update') -> name('subcategorias.update');
 
-        Route::delete('admin/subcategorias/{subcategoria}', 'delete') -> name('subcategorias.delete')->middleware('auth');
+        Route::delete('admin/subcategorias/{subcategoria}', 'delete') -> name('subcategorias.delete');
 
-        Route::patch('admin/subcategorias/{subcategoria}', 'activar')->name('subcategorias.activar')->middleware('auth');
+        Route::patch('admin/subcategorias/{subcategoria}', 'activar')->name('subcategorias.activar');
 
     });
 
     Route::controller(EstadisticasController::class) -> group(function() {
-        Route::get('admin/estadisticas', 'index')->name('estadisticas.index')->middleware('auth');
-        Route::get('admin/estadisticas/resumen', 'resumen')->name('estadisticas.resumen')->middleware('auth');
-        Route::get('admin/estadisticas/ventas', 'ventas')->name('estadisticas.ventas')->middleware('auth');
-        Route::get('admin/estadisticas/top-libros', 'topLibros')->name('estadisticas.topLibros')->middleware('auth');
-        Route::get('admin/estadisticas/categorias', 'categorias')->name('estadisticas.categorias')->middleware('auth');
+        Route::get('admin/estadisticas', 'index')->name('estadisticas.index');
+        Route::get('admin/estadisticas/resumen', 'resumen')->name('estadisticas.resumen');
+        Route::get('admin/estadisticas/ventas', 'ventas')->name('estadisticas.ventas');
+        Route::get('admin/estadisticas/top-libros', 'topLibros')->name('estadisticas.topLibros');
+        Route::get('admin/estadisticas/categorias', 'categorias')->name('estadisticas.categorias');
     });
 
     
@@ -93,19 +89,19 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
 
     Route::controller(AutorController::class) -> group(function() {
 
-        Route::get('admin/autores',  'index') -> name('autores.index')->middleware('auth');
+        Route::get('admin/autores',  'index') -> name('autores.index');
 
-        Route::get('admin/autores/create',  'create') -> name('autores.create')->middleware('auth');
+        Route::get('admin/autores/create',  'create') -> name('autores.create');
 
-        Route::post('admin/autores/store',  'store') -> name('autores.store')->middleware('auth');
+        Route::post('admin/autores/store',  'store') -> name('autores.store');
 
-        Route::get('admin/autores/{autor}/edit',  'edit') -> name('autores.edit')->middleware('auth');
+        Route::get('admin/autores/{autor}/edit',  'edit') -> name('autores.edit');
 
-        Route::put('admin/autores/{autor}',  'update') -> name('autores.update')->middleware('auth');
+        Route::put('admin/autores/{autor}',  'update') -> name('autores.update');
 
-        Route::delete('admin/autores/{autor}', 'delete') -> name('autores.delete')->middleware('auth');
+        Route::delete('admin/autores/{autor}', 'delete') -> name('autores.delete');
         
-        Route::patch('admin/autores/{autor}', 'activar')->name('autores.activar')->middleware('auth');
+        Route::patch('admin/autores/{autor}', 'activar')->name('autores.activar');
 
 
     });
@@ -115,36 +111,36 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
     //Editoriales
     Route::controller(EditorialController::class)-> group(function() {
 
-        Route::get('admin/editoriales',  'index') -> name('editoriales.index')->middleware('auth');
+        Route::get('admin/editoriales',  'index') -> name('editoriales.index');
 
-        Route::get('admin/editoriales/create', 'create') -> name('editoriales.create')->middleware('auth');
+        Route::get('admin/editoriales/create', 'create') -> name('editoriales.create');
         
-        Route::post('admin/editoriales/store', 'store') -> name('editoriales.store')->middleware('auth');
+        Route::post('admin/editoriales/store', 'store') -> name('editoriales.store');
             
-        Route::put('admin/editoriales/{editorial}', 'update') -> name('editoriales.update')->middleware('auth');
+        Route::put('admin/editoriales/{editorial}', 'update') -> name('editoriales.update');
         
-        Route::delete('admin/editoriales/{editorial}',  'delete') -> name('editoriales.delete')->middleware('auth');
+        Route::delete('admin/editoriales/{editorial}',  'delete') -> name('editoriales.delete');
 
-        Route::patch('admin/editoriales/{editorial}', 'activar')->name('editoriales.activar')->middleware('auth');
+        Route::patch('admin/editoriales/{editorial}', 'activar')->name('editoriales.activar');
     });
 
     //Libros
 
     Route::controller(LibroController::class)-> group(function() {
 
-        Route::get('admin/libros', 'index') -> name('libros.index')->middleware('auth');
+        Route::get('admin/libros', 'index') -> name('libros.index');
 
-        Route::get('admin/libros/create', 'create') -> name('libros.create')->middleware('auth');
+        Route::get('admin/libros/create', 'create') -> name('libros.create');
         
-        Route::post('admin/libros/store','store') -> name('libros.store')->middleware('auth');
+        Route::post('admin/libros/store','store') -> name('libros.store');
         
-        Route::get('admin/libros/{libro}/edit', 'edit') -> name('libros.edit')->middleware('auth');
+        Route::get('admin/libros/{libro}/edit', 'edit') -> name('libros.edit');
         
-        Route::put('admin/libros/{libro}', 'update') -> name('libros.update')->middleware('auth');
+        Route::put('admin/libros/{libro}', 'update') -> name('libros.update');
         
-        Route::delete('admin/libros/{libro}', 'delete') -> name('libros.delete')->middleware('auth');
+        Route::delete('admin/libros/{libro}', 'delete') -> name('libros.delete');
 
-        Route::patch('admin/libros/{libro}', 'activar')->name('libros.activar')->middleware('auth');
+        Route::patch('admin/libros/{libro}', 'activar')->name('libros.activar');
 
     });
 
@@ -161,6 +157,8 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
 
     });
 
+
+   
 
     Route::get('admin/clientes/{usuario}/pedidos', [FacturaController::class, 'listarPorCliente'])->name('clientes.pedidos');
 
