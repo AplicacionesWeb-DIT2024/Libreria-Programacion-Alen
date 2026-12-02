@@ -62,8 +62,7 @@ class AuthApiController extends Controller
                 }
                 $cliente->domicilio_calle = $datos['domicilio_calle'];
                 $cliente->domicilio_numero = $datos['domicilio_numero'];
-                $cliente->domicilio_localidad = $datos['domicilio_localidad'];
-                $cliente->domicilio_provincia = $datos['domicilio_provincia'];
+                $cliente->localidad_id = $datos['localidad_id'];
                 $cliente->domicilio_codigo_postal = $datos['domicilio_codigo_postal'];
 
                 if ($foto) {
@@ -72,12 +71,6 @@ class AuthApiController extends Controller
                 }
                 $cliente->save();
 
-
-                try {
-                    CodigoVerificacionEmail::enviar($user);
-                } catch (\Throwable $error) {
-                    report($error);
-                }
                 $token = $user->createToken('react')->plainTextToken;
 
                 return [$user, $token];
@@ -94,6 +87,12 @@ class AuthApiController extends Controller
             return response()->json([
                 'message' => 'No se pudo crear el usuario. Intente de nuevo más tarde.',
             ], 500);
+        }
+
+        try {
+            CodigoVerificacionEmail::enviar($user);
+        } catch (\Throwable $error) {
+            report($error);
         }
 
         return response()->json([
@@ -156,7 +155,7 @@ class AuthApiController extends Controller
                 $user->save();
 
                 $camposCliente = ['fecha_nacimiento', 'domicilio_calle', 'domicilio_numero',
-                    'domicilio_localidad', 'domicilio_provincia', 'domicilio_codigo_postal',
+                    'localidad_id', 'domicilio_codigo_postal',
                 ];
                 foreach ($camposCliente as $campo) {
                     if (array_key_exists($campo, $datos)) {

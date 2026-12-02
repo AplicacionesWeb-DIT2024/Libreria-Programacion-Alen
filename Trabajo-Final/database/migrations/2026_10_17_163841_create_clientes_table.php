@@ -18,9 +18,8 @@ return new class extends Migration
             $table->string('telefono')->nullable();
             $table->date('fecha_nacimiento');
             $table->string('domicilio_calle');
-            $table->string('domicilio_numero', 20);
-            $table->string('domicilio_localidad');
-            $table->string('domicilio_provincia');
+            $table->string('domicilio_numero', 6);
+            $table->foreignId('localidad_id')->constrained('localidades')->restrictOnDelete();
             $table->string('domicilio_codigo_postal', 4);
             $table->string('foto_perfil', 2048)->nullable();  
             $table->string('foto_perfil_public_id')->nullable();

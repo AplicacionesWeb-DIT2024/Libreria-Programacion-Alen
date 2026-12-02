@@ -1,25 +1,22 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation  } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Campo, InputPassword, ariaCampo } from '../components/Campo';
+import { Campo, InputPassword } from '../components/Campo';
+import { useFormulario } from '../hooks/useFormulario';
 import { SelectorFoto } from '../components/SelectorFoto';
 import { Icon } from '../components/Icon';
 import { SelectorPais } from '../components/SelectorPais';
+import { CamposUbicacion } from '../components/CamposUbicacion';
 import { PAIS_POR_DEFECTO, buscarPais, limpiarTelefono } from '../utils/Paises';
 import {
-	AYUDAS,
 	FECHA_MINIMA,
-	PROVINCIAS,
 	aFormData,
-	ajustarFecha,
 	fechaMaximaNacimiento,
-	filtrarCampo,
 	limpiar,
 	prepararRegistro,
 	requisitosPassword,
 	validarCampo,
 	validarFoto,
-	validarRegistro,
 } from '../utils/validaciones';
 import './Auth.css';
 import { useToast } from '../context/ToastContext';
@@ -37,8 +34,8 @@ const INICIAL = {
 	password_confirmation: '',
 	domicilio_calle: '',
 	domicilio_numero: '',
-	domicilio_localidad: '',
-	domicilio_provincia: '',
+	provincia_id: '',
+	localidad_id: '',
 	domicilio_codigo_postal: '',
 };
 
@@ -50,76 +47,42 @@ export const Registro = () => {
 	const navigate = useNavigate();
 	const formRef = useRef(null);
 
-	const [datos, setDatos] = useState(INICIAL);
-	const [errores, setErrores] = useState({});
-	const [avisos, setAvisos] = useState({});
-	const [tocados, setTocados] = useState({});
+	const form = useFormulario(INICIAL, validarCampo);
+	const { datos, errores, avisos, props, campo } = form;
 	const [errorGeneral, setErrorGeneral] = useState('');
 	const [enviando, setEnviando] = useState(false);
 	const location = useLocation();
 	const [foto, setFoto] = useState(null);
 
+	useEffect(() => setErrorGeneral(''), [datos]);
+
 	const elegirFoto = (archivo) => {
 		const error = validarFoto(archivo);
 		setErrorGeneral('');
-		setErrores((er) => ({ ...er, foto_perfil: error }));
-		if (!error) setFoto(archivo); 
+		form.setErrores((er) => ({ ...er, foto_perfil: error }));
+		if (!error) setFoto(archivo);
 	};
 
 	const quitarFoto = () => {
 		setFoto(null);
-		setErrores((er) => ({ ...er, foto_perfil: null }));
+		form.setErrores((er) => ({ ...er, foto_perfil: null }));
 	};
 
 	const iniciales = `${limpiar(datos.nombre)[0] ?? ''}${limpiar(datos.apellido)[0] ?? ''}`.toUpperCase();
 
-	const cambiar = (e) => {
-		const { name } = e.target;
-		const { valor: value, aviso } = filtrarCampo(name, e.target.value);
-		setAvisos((a) => ({ ...a, [name]: aviso }));
-		const nuevos = { ...datos, [name]: value };
-		setDatos(nuevos);
-		setErrorGeneral('');
-		setErrores((er) => {
-			const act = { ...er };
-			if (tocados[name]) act[name] = validarCampo(name, nuevos);
-			if (name === 'password' && tocados.password_confirmation) {
-				act.password_confirmation = validarCampo('password_confirmation', nuevos);
-			}
-			return act;
-		});
-	};
-
-	const salir = (e) => {
-		const { name } = e.target;
-		let nuevos = datos;
-
-		if (name === 'fecha_nacimiento') {
-			const { valor, aviso } = ajustarFecha(datos.fecha_nacimiento);
-			if (aviso) {
-				nuevos = { ...datos, fecha_nacimiento: valor };
-				setDatos(nuevos);
-			}
-			setAvisos((a) => ({ ...a, fecha_nacimiento: aviso }));
-		}
-
-		setTocados((t) => ({ ...t, [name]: true }));
-		setErrores((er) => ({ ...er, [name]: validarCampo(name, nuevos) }));
-	};
-
 	const enfocarPrimerError = (errs) => {
-		const primero = ['foto_perfil', ...Object.keys(INICIAL)].find((campo) => errs[campo]);
+		const primero = ['foto_perfil', ...Object.keys(INICIAL)].find((c) => errs[c]);
 		if (primero) formRef.current?.querySelector(`[name="${primero}"]`)?.focus();
 	};
 
 	const enviar = async (e) => {
 		e.preventDefault();
-		const errs = validarRegistro(datos);
+		const errs = form.validarTodo();
 		const errorFoto = validarFoto(foto);
-		if (errorFoto) errs.foto_perfil = errorFoto;
-
-		setErrores(errs);
-		setTocados(Object.fromEntries(Object.keys(INICIAL).map((k) => [k, true])));
+		if (errorFoto) {
+			errs.foto_perfil = errorFoto;
+			form.setErrores(errs);
+		}
 		if (Object.keys(errs).length) {
 			enfocarPrimerError(errs);
 			return;
@@ -140,10 +103,7 @@ export const Registro = () => {
 			});
 		} catch (err) {
 			if (Object.keys(err.errores ?? {}).length) {
-				const delServidor = Object.fromEntries(
-					Object.entries(err.errores).map(([campo, mensajes]) => [campo, mensajes[0]]),
-				);
-				setErrores(delServidor);
+				const delServidor = form.erroresDelServidor(err.errores);
 				enfocarPrimerError(delServidor);
 				setErrorGeneral(err.status === 422 ? 'Revise los campos marcados.' : err.message);
 			} else {
@@ -153,17 +113,6 @@ export const Registro = () => {
 			setEnviando(false);
 		}
 	};
-
-	const errorDe = (campo) => errores[campo] || avisos[campo];
-
-	const campo = (nombre, ayuda = AYUDAS[nombre]) => ({ id: nombre, error: errorDe(nombre), ayuda });
-
-	const props = (nombre, ayuda = AYUDAS[nombre]) => ({
-		...ariaCampo(nombre, errorDe(nombre), ayuda),
-		value: datos[nombre],
-		onChange: cambiar,
-		onBlur: salir,
-	});
 
 	const requisitos = requisitosPassword(datos.password);
 
@@ -231,15 +180,16 @@ export const Registro = () => {
 								id='telefono'
 								label='Teléfono'
 								opcional
-								error={errorDe('telefono') || errores.pais_telefono}
+								error={errores.telefono || errores.pais_telefono}
+								aviso={avisos.telefono}
 								ayuda={ayudaTelefono}
 							>
 								<div className='telefono-grupo'>
 									<SelectorPais
 										name='pais_telefono'
 										value={datos.pais_telefono}
-										onChange={cambiar}
-										onBlur={salir}
+										onChange={form.cambiar}
+										onBlur={form.salir}
 										invalido={!!errores.pais_telefono}
 									/>
 									<input
@@ -305,32 +255,7 @@ export const Registro = () => {
 							<Campo {...campo('domicilio_numero')} label='Número'>
 								<input {...props('domicilio_numero')} type='text' maxLength={6} placeholder='1234 o S/N' />
 							</Campo>
-							<Campo {...campo('domicilio_localidad')} label='Localidad' className='span-2'>
-								<input {...props('domicilio_localidad')} type='text' autoComplete='address-level2' />
-							</Campo>
-							<Campo id='domicilio_provincia' label='Provincia' error={errores.domicilio_provincia} className='span-2'>
-								<div className='select-wrap'>
-									<select {...props('domicilio_provincia')} autoComplete='address-level1'>
-										<option value=''>Elija su provincia</option>
-										{PROVINCIAS.map((p) => (
-											<option key={p} value={p}>
-												{p}
-											</option>
-										))}
-									</select>
-									<Icon name='chevronDown' size={16} className='select-arrow' />
-								</div>
-							</Campo>
-							<Campo {...campo('domicilio_codigo_postal')} label='Código postal'>
-								<input
-									{...props('domicilio_codigo_postal')}
-									type='text'
-									inputMode='numeric'
-									maxLength={4}
-									autoComplete='postal-code'
-									placeholder='Ej: 1425'
-								/>
-							</Campo>
+							<CamposUbicacion form={form} deshabilitado={enviando} />
 						</div>
 					</fieldset>
 

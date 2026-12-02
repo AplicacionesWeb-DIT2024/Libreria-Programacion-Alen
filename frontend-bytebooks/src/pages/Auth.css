@@ -315,3 +315,14 @@
 .auth-olvide:hover {
 	color: var(--brand-600);
 }
+
+.field-aviso {
+	animation: aviso-entra 0.2s ease-out;
+}
+
+@keyframes aviso-entra {
+	from {
+		opacity: 0;
+		transform: translateY(-3px);
+	}
+}

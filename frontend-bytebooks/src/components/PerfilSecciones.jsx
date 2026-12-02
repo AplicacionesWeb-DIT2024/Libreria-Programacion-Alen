@@ -8,11 +8,11 @@ import { Campo, InputPassword } from './Campo';
 import { Icon } from './Icon';
 import { SelectorFoto } from './SelectorFoto';
 import { SelectorPais } from './SelectorPais';
+import { CamposUbicacion } from './CamposUbicacion';
 import { PAIS_POR_DEFECTO, buscarPais, limpiarTelefono } from '../utils/Paises';
 import { fotoAvatar, inicialesDe } from '../utils/avatar';
 import {
 	FECHA_MINIMA,
-	PROVINCIAS,
 	aFormData,
 	fechaMaximaNacimiento,
 	limpiar,
@@ -44,8 +44,8 @@ const formularioDomicilio = (user) => {
 	return {
 		domicilio_calle: c.domicilio_calle ?? '',
 		domicilio_numero: c.domicilio_numero ?? '',
-		domicilio_localidad: c.domicilio_localidad ?? '',
-		domicilio_provincia: c.domicilio_provincia ?? '',
+		provincia_id: c.provincia_id ? String(c.provincia_id) : '',
+		localidad_id: c.localidad_id ? String(c.localidad_id) : '',
 		domicilio_codigo_postal: c.domicilio_codigo_postal ?? '',
 	};
 };
@@ -223,7 +223,7 @@ export const SeccionPersonales = ({ perfil, onGuardado, onCambios }) => {
 						autoComplete='bday'
 					/>
 				</Campo>
-				<Campo id='telefono' label='Teléfono' opcional error={form.errorDe('telefono') || errores.pais_telefono} ayuda={ayudaTelefono}>
+				<Campo id='telefono' label='Teléfono' opcional error={errores.telefono || errores.pais_telefono} aviso={form.avisos.telefono} ayuda={ayudaTelefono}>
 					<div className='telefono-grupo'>
 						<SelectorPais
 							name='pais_telefono'
@@ -320,7 +320,12 @@ export const SeccionDomicilio = ({ perfil, onGuardado, onCambios }) => {
 		guardar({
 			mensajeOk: 'Su domicilio se ha guardado correctamente.',
 			enviar: async (token) => {
-				const cuerpo = Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, limpiar(v)]));
+				const cuerpo = {
+					domicilio_calle: limpiar(datos.domicilio_calle),
+					domicilio_numero: limpiar(datos.domicilio_numero),
+					localidad_id: datos.localidad_id,
+					domicilio_codigo_postal: limpiar(datos.domicilio_codigo_postal),
+				};
 				const { user } = await editarPerfilApi(cuerpo, token);
 				onGuardado(user);
 				form.reiniciar(formularioDomicilio(user));
@@ -343,32 +348,7 @@ export const SeccionDomicilio = ({ perfil, onGuardado, onCambios }) => {
 				<Campo {...campo('domicilio_numero')} label='Número'>
 					<input {...props('domicilio_numero')} type='text' maxLength={6} placeholder='1234 o S/N' />
 				</Campo>
-				<Campo {...campo('domicilio_localidad')} label='Localidad' className='span-2'>
-					<input {...props('domicilio_localidad')} type='text' autoComplete='address-level2' />
-				</Campo>
-				<Campo id='domicilio_provincia' label='Provincia' error={errores.domicilio_provincia} className='span-2'>
-					<div className='select-wrap'>
-						<select {...props('domicilio_provincia')} autoComplete='address-level1'>
-							<option value=''>Elija su provincia</option>
-							{PROVINCIAS.map((p) => (
-								<option key={p} value={p}>
-									{p}
-								</option>
-							))}
-						</select>
-						<Icon name='chevronDown' size={16} className='select-arrow' />
-					</div>
-				</Campo>
-				<Campo {...campo('domicilio_codigo_postal')} label='Código postal'>
-					<input
-						{...props('domicilio_codigo_postal')}
-						type='text'
-						inputMode='numeric'
-						maxLength={4}
-						autoComplete='postal-code'
-						placeholder='Ej: 1425'
-					/>
-				</Campo>
+				<CamposUbicacion form={form} deshabilitado={guardando} />
 			</div>
 			<p className='perfil-nota'>Los pedidos ya hechos conservan el domicilio con el que se compraron.</p>
 			<Acciones modificado={form.modificado} guardando={guardando} onDescartar={descartar} />
@@ -393,7 +373,7 @@ export const SeccionPassword = ({ onCambios }) => {
 	const enviar = (e) => {
 		e.preventDefault();
 		guardar({
-			mensajeOk: 'Su contraseña ha sidó modificada. Se cerró la sesión en sus otros dispositivos.',
+			mensajeOk: 'Su contraseña se cambió. Se cerró la sesión en sus otros dispositivos.',
 			enviar: async (token) => {
 				await cambiarPasswordApi(datos, token);
 				form.reiniciar(PASSWORD_VACIO);

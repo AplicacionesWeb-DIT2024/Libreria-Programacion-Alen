@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ariaCampo } from '../components/Campo';
 import { AYUDAS, ajustarFecha, filtrarCampo } from '../utils/validaciones';
 
-const soloConError = (errores) => Object.fromEntries(Object.entries(errores).filter(([, error]) => error));
+const DURACION_AVISO = 4000;
+const DURACION_AVISO_FECHA = 7000;
 
+const soloConError = (errores) => Object.fromEntries(Object.entries(errores).filter(([, error]) => error));
 
 export const useFormulario = (inicial, validar) => {
 	const [base, setBase] = useState(inicial);
@@ -11,11 +13,27 @@ export const useFormulario = (inicial, validar) => {
 	const [errores, setErrores] = useState({});
 	const [avisos, setAvisos] = useState({});
 	const [tocados, setTocados] = useState({});
+	const timers = useRef({});
+
+	const mostrarAviso = (campo, aviso, duracion = DURACION_AVISO) => {
+		clearTimeout(timers.current[campo]);
+		setAvisos((a) => ({ ...a, [campo]: aviso }));
+		if (aviso) {
+			timers.current[campo] = setTimeout(() => setAvisos((a) => ({ ...a, [campo]: null })), duracion);
+		}
+	};
+
+	const cancelarAvisos = () => {
+		Object.values(timers.current).forEach(clearTimeout);
+		timers.current = {};
+	};
+
+	useEffect(() => cancelarAvisos, []);
 
 	const cambiar = (e) => {
 		const { name } = e.target;
 		const { valor: value, aviso } = filtrarCampo(name, e.target.value);
-		setAvisos((a) => ({ ...a, [name]: aviso }));
+		if (aviso) mostrarAviso(name, aviso);
 
 		const nuevos = { ...datos, [name]: value };
 		setDatos(nuevos);
@@ -24,6 +42,18 @@ export const useFormulario = (inicial, validar) => {
 			if (tocados[name]) act[name] = validar(name, nuevos);
 			if (name === 'password' && tocados.password_confirmation) {
 				act.password_confirmation = validar('password_confirmation', nuevos);
+			}
+			return act;
+		});
+	};
+
+	const asignar = (valores) => {
+		const nuevos = { ...datos, ...valores };
+		setDatos(nuevos);
+		setErrores((er) => {
+			const act = { ...er };
+			for (const c of Object.keys(valores)) {
+				if (tocados[c] || er[c]) act[c] = validar(c, nuevos);
 			}
 			return act;
 		});
@@ -39,7 +69,7 @@ export const useFormulario = (inicial, validar) => {
 				nuevos = { ...datos, fecha_nacimiento: valor };
 				setDatos(nuevos);
 			}
-			setAvisos((a) => ({ ...a, fecha_nacimiento: aviso }));
+			mostrarAviso('fecha_nacimiento', aviso, DURACION_AVISO_FECHA);
 		}
 
 		setTocados((t) => ({ ...t, [name]: true }));
@@ -61,6 +91,7 @@ export const useFormulario = (inicial, validar) => {
 	};
 
 	const reiniciar = (nuevos = base) => {
+		cancelarAvisos();
 		setBase(nuevos);
 		setDatos(nuevos);
 		setErrores({});
@@ -70,23 +101,31 @@ export const useFormulario = (inicial, validar) => {
 
 	const modificado = Object.keys(base).some((c) => (datos[c] ?? '') !== (base[c] ?? ''));
 
-	const errorDe = (nombre) => errores[nombre] || avisos[nombre];
-
-	const campo = (nombre, ayuda = AYUDAS[nombre]) => ({ id: nombre, error: errorDe(nombre), ayuda });
-
-	const props = (nombre, ayuda = AYUDAS[nombre]) => ({
-		...ariaCampo(nombre, errorDe(nombre), ayuda),
-		value: datos[nombre] ?? '',
-		onChange: cambiar,
-		onBlur: salir,
+	const campo = (nombre, ayuda = AYUDAS[nombre]) => ({
+		id: nombre,
+		error: errores[nombre],
+		aviso: avisos[nombre],
+		ayuda,
 	});
+
+	const props = (nombre, ayuda = AYUDAS[nombre]) => {
+		const aria = ariaCampo(nombre, errores[nombre], ayuda);
+		if (!errores[nombre] && avisos[nombre]) aria['aria-describedby'] = `${nombre}-aviso`;
+		return {
+			...aria,
+			value: datos[nombre] ?? '',
+			onChange: cambiar,
+			onBlur: salir,
+		};
+	};
 
 	return {
 		datos,
 		errores,
+		avisos,
 		setErrores,
-		errorDe,
 		cambiar,
+		asignar,
 		salir,
 		campo,
 		props,

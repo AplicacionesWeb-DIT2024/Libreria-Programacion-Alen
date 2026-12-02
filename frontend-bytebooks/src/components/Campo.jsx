@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
 
-export const Campo = ({ id, label, error, ayuda, opcional, className = '', children }) => (
+export const Campo = ({ id, label, error, aviso, ayuda, opcional, className = '', children }) => (
 	<div className={`form-field ${error ? 'has-error' : ''} ${className}`}>
 		<label htmlFor={id}>
 			{label}
@@ -11,6 +11,10 @@ export const Campo = ({ id, label, error, ayuda, opcional, className = '', child
 		{error ? (
 			<p className='field-error' id={`${id}-error`} role='alert'>
 				<Icon name='alert' size={15} /> {error}
+			</p>
+		) : aviso ? (
+			<p className='field-error field-aviso' id={`${id}-aviso`} role='status'>
+				<Icon name='alert' size={15} /> {aviso}
 			</p>
 		) : (
 			ayuda && (

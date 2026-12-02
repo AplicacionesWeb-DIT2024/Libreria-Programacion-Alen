@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Hash;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Enums\Role;
+use App\Models\Localidad;
+use Database\Seeders\LocalidadesSeeder;
 
 
 class DatabaseSeeder extends Seeder
@@ -18,6 +20,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // User::factory(10)->create();
+
+        $this->call(LocalidadesSeeder::class);
+
+        $trelew = Localidad::where('nombre', 'Trelew')
+            ->whereHas('provincia', fn ($q) => $q->where('nombre', 'Chubut'))
+            ->firstOrFail();
 
         User::factory()->create([
             'name' => 'Alen Misael',
@@ -47,9 +55,8 @@ class DatabaseSeeder extends Seeder
             'fecha_nacimiento' => '1999-06-20',
             'domicilio_calle' => 'Mitre',
             'domicilio_numero' => '222',
-            'domicilio_provincia' => 'Chubut',
-            'domicilio_codigo_postal' => '9100',
-            'domicilio_localidad' => 'Trelew'
+            'localidad_id' => $trelew->id,
+            'domicilio_codigo_postal' => $trelew->codigo_postal ?? '9100',
         ]);
 
         User::factory()->create([

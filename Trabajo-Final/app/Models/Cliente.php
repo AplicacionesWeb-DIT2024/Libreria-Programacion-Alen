@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Localidad;
 
 class Cliente extends Model
 {
@@ -16,9 +18,8 @@ class Cliente extends Model
         'telefono',
         'domicilio_calle',
         'domicilio_numero',
-        'domicilio_provincia',
+        'localidad_id',
         'domicilio_codigo_postal',
-        'domicilio_localidad'
     ];
 
     protected $hidden = [
@@ -29,9 +30,33 @@ class Cliente extends Model
         'fecha_nacimiento' => 'date:Y-m-d',
     ];
 
-     public function user(): BelongsTo
+    protected $with = ['localidad.provincia'];
+
+    protected $appends = ['domicilio_localidad', 'domicilio_provincia', 'provincia_id'];
+
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function localidad(): BelongsTo
+    {
+        return $this->belongsTo(Localidad::class);
+    }
+
+    protected function domicilioLocalidad(): Attribute
+    {
+        return Attribute::get(fn () => $this->localidad?->nombre);
+    }
+
+    protected function domicilioProvincia(): Attribute
+    {
+        return Attribute::get(fn () => $this->localidad?->provincia?->nombre);
+    }
+
+    protected function provinciaId(): Attribute
+    {
+        return Attribute::get(fn () => $this->localidad?->provincia_id);
     }
 
     public function getDomicilioCompletoAttribute(): string

@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\PasswordOlvidadaController;
+use App\Http\Controllers\UbicacionController;
+
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -43,6 +45,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('verificacion/verificar', [VerificacionEmailController::class, 'verificar'])->middleware('throttle:10,1');
 });
 
+Route::get('provincias', [UbicacionController::class, 'provincias']);
+Route::get('provincias/{provincia}/localidades', [UbicacionController::class, 'localidades']);
 Route::post('password/olvidar', [PasswordOlvidadaController::class, 'enviar'])->middleware('throttle:5,1');
 Route::post('password/restablecer', [PasswordOlvidadaController::class, 'restablecer'])->middleware('throttle:10,1');
 
