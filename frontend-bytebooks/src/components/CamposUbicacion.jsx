@@ -35,6 +35,11 @@ export const CamposUbicacion = ({ form, deshabilitado }) => {
 
 	const errorLocalidad = errores.localidad_id;
 
+	const avisarFaltaProvincia = () => {
+		form.salir({ target: { name: 'provincia_id' } });
+		document.getElementById('provincia_id')?.focus();
+	};
+
 	return (
 		<>
 			<Campo {...campo('provincia_id')} label='Provincia' className='span-2'>
@@ -75,6 +80,7 @@ export const CamposUbicacion = ({ form, deshabilitado }) => {
 					invalido={Boolean(errorLocalidad)}
 					describedBy={errorLocalidad ? 'localidad_id-error' : 'localidad_id-help'}
 					deshabilitado={deshabilitado}
+					onSinProvincia={avisarFaltaProvincia}
 				/>
 			</Campo>
 

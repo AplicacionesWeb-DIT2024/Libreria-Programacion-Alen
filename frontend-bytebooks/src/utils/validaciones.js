@@ -1,10 +1,3 @@
-export const PROVINCIAS = [
-	'Buenos Aires', 'Ciudad Autónoma de Buenos Aires', 'Catamarca', 'Chaco', 'Chubut',
-	'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja',
-	'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis',
-	'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
-];
-
 const REGEX = {
 	nombre: /^\p{L}[\p{L}\s'’-]*$/u,
 	username: /^[A-Za-z0-9._-]+$/,
@@ -12,6 +5,7 @@ const REGEX = {
 	telefono: /^\d{6,14}$/,
 	numero: /^(\d{1,6}|S\/N)$/,
 	codigoPostal: /^\d{4}$/,
+	calle: /^[\p{L}\d][\p{L}\d\s.-]*$/u,
 };
 
 export const AYUDAS = {
@@ -20,10 +14,10 @@ export const AYUDAS = {
 	fecha_nacimiento: 'Debe ser mayor de 18 años.',
 	username: 'Entre 4 y 50 caracteres: letras, números, . _ -',
 	email: 'Debe tener formato usuario@dominio.com',
-	domicilio_calle: 'Indique la calle de su domicilio.',
+	domicilio_calle: 'Indique la calle de su domicilio: solo letras, números, espacios, puntos y guiones.',
 	domicilio_numero: 'Solo números, o S/N si no tiene número.',
-	domicilio_localidad: 'Indique su localidad.',
-	domicilio_codigo_postal: 'Solo 4 números.',
+	localidad_id: 'Escriba para buscar y elíjala de la lista.',
+	domicilio_codigo_postal: 'Solo 4 números. Se completa solo al elegir la localidad.',
 	password_actual: 'Ingrese su contraseña actual.',
 };
 
@@ -33,6 +27,9 @@ const soloNombre = (v) =>
 		.replace(/^[^\p{L}]+/u, ''); 
 
 const soloNumeros = (v) => v.replace(/\D/g, '');
+
+
+const soloCalle = (v) => v.replace(/[^\p{L}\d\s.-]/gu, '').replace(/^[^\p{L}\d]+/u, '');
 
 const numeroDeCalle = (v) => {
 	const texto = v.toUpperCase().replace(/\s/g, '');
@@ -52,6 +49,7 @@ const FILTROS = {
 	nombre: { filtrar: soloNombre, aviso: AVISO_NOMBRE },
 	apellido: { filtrar: soloNombre, aviso: AVISO_NOMBRE },
 	telefono: { filtrar: soloNumeros, aviso: 'El teléfono lleva solo números (sin espacios, guiones ni +).' },
+	domicilio_calle: { filtrar: soloCalle, aviso: 'La calle solo puede tener letras, números, espacios, puntos y guiones.' },
 	domicilio_numero: { filtrar: numeroDeCalle, aviso: 'Use solo números, o S/N si no tiene número.' },
 	domicilio_codigo_postal: { filtrar: soloNumeros, aviso: 'El código postal lleva solo números.' },
 };
@@ -144,20 +142,18 @@ const REGLAS = {
 		v = limpiar(v);
 		if (!v) return 'Ingrese la calle.';
 		if (v.length > 255) return 'La calle no puede superar los 255 caracteres.';
+		if (!REGEX.calle.test(v)) return 'La calle solo puede tener letras, números, espacios, puntos y guiones.';
 	},
 	domicilio_numero: (v) => {
 		v = limpiar(v);
 		if (!v) return 'Ingrese el número.';
 		if (!REGEX.numero.test(v)) return 'Use solo números (hasta 6), o S/N si no tiene número.';
 	},
-	domicilio_localidad: (v) => {
-		v = limpiar(v);
-		if (!v) return 'Ingrese la localidad.';
-		if (v.length > 255) return 'La localidad no puede superar los 255 caracteres.';
+	provincia_id: (v) => {
+		if (!v) return 'Elija su provincia.';
 	},
-	domicilio_provincia: (v) => {
-		if (!v) return 'Elija una provincia.';
-		if (!PROVINCIAS.includes(v)) return 'Elija una provincia de la lista.';
+	localidad_id: (v) => {
+		if (!v) return 'Elija su localidad de la lista.';
 	},
 	domicilio_codigo_postal: (v) => {
 		v = limpiar(v);

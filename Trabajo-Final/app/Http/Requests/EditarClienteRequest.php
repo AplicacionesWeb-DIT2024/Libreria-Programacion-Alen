@@ -49,7 +49,7 @@ class EditarClienteRequest extends RegistroClienteRequest
             ],
             'telefono' => ['sometimes', 'nullable', 'regex:/^\d{6,14}$/'],
 
-            'domicilio_calle'         => ['sometimes', 'required', 'string', 'max:255'],
+            'domicilio_calle' => ['sometimes', 'required', 'string', 'max:255', 'regex:/^[\p{L}\d][\p{L}\d\s.-]*$/u'],
             'domicilio_numero'        => ['sometimes', 'required', 'string', 'max:6', 'regex:/^(\d{1,6}|S\/N)$/'],
             'localidad_id'            => ['sometimes', 'required', 'integer', Rule::exists('localidades', 'id')],
             'domicilio_codigo_postal' => ['sometimes', 'required', 'regex:/^\d{4}$/'],
