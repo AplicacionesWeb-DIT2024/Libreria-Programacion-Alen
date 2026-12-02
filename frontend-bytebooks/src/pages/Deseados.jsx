@@ -75,6 +75,7 @@ const FilaDeseado = ({ libro, enCarrito, onAgregar, onQuitar }) => {
 	const [recienAgregado, setRecienAgregado] = useState(false);
 	const estado = estadoDe(libro);
 	const sePuedeComprar = estado.clase === 'ok';
+	const disponible = libro.disponible !== false;
 	const datos = [libro.autor, libro.editorial, libro.anio].filter(Boolean).join(' · ');
 	const categoria = [libro.categoria, libro.subcategoria].filter(Boolean).join(' · ');
 
@@ -85,7 +86,7 @@ const FilaDeseado = ({ libro, enCarrito, onAgregar, onQuitar }) => {
 	};
 
 	return (
-		<li className={`deseado ${sePuedeComprar ? '' : 'deseado-apagado'}`}>
+		<li className={`deseado ${sePuedeComprar ? '' : 'deseado-apagado'} ${disponible ? 'deseado-con-enlace' : ''}`}>
 			{libro.imagenes?.[0] ? (
 				<img src={libro.imagenes[0]} alt='' className='deseado-tapa' loading='lazy' />
 			) : (
@@ -95,7 +96,15 @@ const FilaDeseado = ({ libro, enCarrito, onAgregar, onQuitar }) => {
 			)}
 
 			<div className='deseado-info'>
-				<h3>{libro.nombre}</h3>
+				<h3>
+					{disponible ? (
+						<Link to={`/libro/${libro.id}`} className='deseado-link'>
+							{libro.nombre}
+						</Link>
+					) : (
+						libro.nombre
+					)}
+				</h3>
 				{categoria && <p className='deseado-categoria'>{categoria}</p>}
 				{datos && <p className='deseado-datos'>{datos}</p>}
 			</div>
@@ -126,7 +135,7 @@ const FilaDeseado = ({ libro, enCarrito, onAgregar, onQuitar }) => {
 						{estado.texto}
 					</button>
 				)}
-				{sePuedeComprar && enCarrito > 0 && <span className='deseado-en-carrito'>Ya tenés {enCarrito} en el carrito</span>}
+				{sePuedeComprar && enCarrito > 0 && <span className='deseado-en-carrito'>Ya tienes {enCarrito} en el carrito</span>}
 				<button type='button' className='deseado-quitar' onClick={() => onQuitar(libro)}>
 					<Icon name='heart' size={16} /> Quitar
 				</button>
