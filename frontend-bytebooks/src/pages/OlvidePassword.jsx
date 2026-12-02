@@ -185,8 +185,9 @@ export const OlvidePassword = () => {
                     <div className='auth-head'>
                         <h1>Revise su email</h1>
                         <p>
-                            Si <strong>{email}</strong> está registrado, le enviamos un código. Ingréselo junto con su contraseña nueva.
+                            Enviamos un código de 6 números a <strong>{email}</strong>. Ingréselo y elija una contraseña nueva.
                         </p>
+                        <p className='olvide-aclaracion'>Si ese email no tiene una cuenta en ByteBooks, no le va a llegar ningún código.</p>
                     </div>
                 )}
 
