@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { srcSetCloudinary, urlCloudinary } from '../utils/imagenes';
 
 const UMBRAL = 40;
 
@@ -50,7 +51,9 @@ export const ImageCarousel = ({ images, alt, prioridad  }) => {
 		>
 			<img
 				key={images[index]}
-				src={images[index]}
+				src={urlCloudinary(images[index], 480)}
+				srcSet={srcSetCloudinary(images[index])}
+				sizes='(max-width: 560px) calc(50vw - 20px), (max-width: 900px) 33vw, 280px'
 				alt={`${alt} (${index + 1} de ${total})`}
 				draggable={false}
 				loading={prioridad && index === 0 ? 'eager' : 'lazy'}

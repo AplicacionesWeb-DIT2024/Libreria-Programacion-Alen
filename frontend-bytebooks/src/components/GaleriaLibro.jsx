@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import './GaleriaLibro.css';
+import { srcSetCloudinary, urlCloudinary } from '../utils/imagenes';
 
 const ZOOM = 2.5; 
 
@@ -78,7 +79,7 @@ const Visor = ({ imagenes, nombre, inicial, onCerrar }) => {
 
 			<img
 				key={imagenes[actual]}
-				src={imagenes[actual]}
+				src={urlCloudinary(imagenes[actual], 1400)}
 				alt={`${nombre}, imagen ${actual + 1} de ${total}`}
 				className='visor-imagen'
 				onClick={(e) => e.stopPropagation()}
@@ -102,8 +103,9 @@ const Visor = ({ imagenes, nombre, inicial, onCerrar }) => {
 								onClick={() => ir(i)}
 								aria-label={`Ver imagen ${i + 1}`}
 								aria-current={i === actual ? 'true' : undefined}
+								
 							>
-								<img src={url} alt='' />
+								<img src={urlCloudinary(url, 160)} alt='' />
 							</button>
 						))}
 					</div>
@@ -124,6 +126,12 @@ export const GaleriaLibro = ({ imagenes, nombre, children }) => {
 
 	const claveImagenes = imagenes.join('|');
 	useEffect(() => setActual(0), [claveImagenes]);
+
+	useEffect(() => {
+		if (!usaLupa() || !imagenes[actual]) return;
+		const img = new Image();
+		img.src = urlCloudinary(imagenes[actual], 1400);
+	}, [imagenes, actual]);
 
 	const cerrarVisor = useCallback(() => setVisorAbierto(false), []);
 
@@ -153,7 +161,7 @@ export const GaleriaLibro = ({ imagenes, nombre, children }) => {
 				top: r.top - c.top,
 				width: panelAncho,
 				height: panelAlto,
-				backgroundImage: `url("${imagenes[actual]}")`,
+				backgroundImage: `url("${urlCloudinary(imagenes[actual], 1400)}")`,
 				backgroundSize: `${r.width * ZOOM}px ${r.height * ZOOM}px`,
 				backgroundPosition: `${-x * ZOOM}px ${-y * ZOOM}px`,
 			},
@@ -175,7 +183,13 @@ export const GaleriaLibro = ({ imagenes, nombre, children }) => {
 						onMouseLeave={() => setLupa(null)}
 						aria-label='Ver imagen en pantalla completa'
 					>
-						<img ref={refImagen} src={imagenes[actual]} alt={`${nombre}, imagen ${actual + 1} de ${total}`} />
+						<img
+							ref={refImagen}
+							src={urlCloudinary(imagenes[actual], 720)}
+							srcSet={srcSetCloudinary(imagenes[actual], [360, 480, 720, 960])}
+							sizes='(max-width: 820px) 360px, 420px'
+							alt={`${nombre}, imagen ${actual + 1} de ${total}`}
+						/>
 						{lupa && <span className='lupa-lente' style={lupa.lente} aria-hidden='true' />}
 					</button>
 				) : (
@@ -198,7 +212,7 @@ export const GaleriaLibro = ({ imagenes, nombre, children }) => {
 							aria-label={`Ver imagen ${i + 1}`}
 							aria-current={i === actual ? 'true' : undefined}
 						>
-							<img src={url} alt='' loading='lazy' />
+							<img src={urlCloudinary(url, 160)} alt='' loading='lazy' />
 						</button>
 					))}
 				</div>
