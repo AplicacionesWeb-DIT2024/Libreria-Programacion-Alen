@@ -4,10 +4,13 @@ namespace App\Notifications;
 
 use App\Models\Libro;
 use Illuminate\Notifications\Notification;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
-class LibroDisponible extends Notification
+class LibroDisponible extends Notification implements ShouldQueue
 {
      public function __construct(
         public Libro $libro,
@@ -17,6 +20,23 @@ class LibroDisponible extends Notification
     public function via(object $notifiable): array
     {
         return ['database', WebPushChannel::class];
+    }
+
+    public function viaConnections(): array
+    {
+        return [
+            'database'             => 'sync',
+            WebPushChannel::class  => 'sync',
+            'mail'                 => 'database',
+        ];
+    }
+
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        if ($channel !== 'mail') {
+            return true;
+        }
+        return Libro::visibles()->whereKey($this->libro->id)->exists();
     }
 
     private function contenido(): array
@@ -54,5 +74,17 @@ class LibroDisponible extends Notification
             ->tag('libro-' . $this->libro->id)
             ->data(['url' => $datos['url']])
             ->options(['TTL' => 60 * 60 * 24]);
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $datos = $this->contenido();
+
+        return (new MailMessage)
+            ->subject($datos['titulo'] . ' ' . $this->libro->nombre)
+            ->greeting('Hola, ' . $notifiable->name . ':')
+            ->line($datos['mensaje'])
+            ->action('Ver libro', rtrim(config('app.frontend_url'), '/') . $datos['url'])
+            ->line('Recibe este aviso porque el libro está en su lista de deseados. Si lo quita de la lista, dejará de recibirlos.');
     }
 }
