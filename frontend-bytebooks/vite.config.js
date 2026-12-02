@@ -17,4 +17,7 @@ export default defineConfig({
 			devOptions: { enabled: true, type: 'module' },
 		}),
 	],
+	build: {
+		assetsInlineLimit: (ruta) => (/\.(woff2?|ttf|otf|svg)$/.test(ruta) ? false : undefined),		
+	},
 });
