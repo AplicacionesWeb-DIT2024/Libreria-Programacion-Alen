@@ -13,9 +13,12 @@ use Illuminate\Support\Facades\Auth;
 class SubcategoriaController extends Controller
 {
     public function index() {
-        $subcategorias = Subcategoria::with('categoria_perteneciente')->paginate(4);
-        $categorias = Categoria::where('activo',true)->get();
-        return view('listarSubcategoria', compact('subcategorias','categorias'));
+        $subcategorias = Subcategoria::with(['categoria_perteneciente', 'usuarioCreacion', 'usuarioModificacion'])
+            ->orderBy('categoria')
+            ->orderBy('nombre')
+            ->get();
+        $categorias = Categoria::where('activo', true)->get();
+        return view('listarSubcategoria', compact('subcategorias', 'categorias'));
     }
 
     public function store(Request $request) {
