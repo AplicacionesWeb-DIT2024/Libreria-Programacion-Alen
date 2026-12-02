@@ -2,6 +2,8 @@ import sharp from 'sharp';
 
 const original = 'public/logo.png';
 
+await sharp(original).resize(48, 48).webp({ quality: 85 }).toFile('public/logo-48.webp');
+
 await sharp(original).resize(96, 96).webp({ quality: 85 }).toFile('public/logo-96.webp');
 await sharp(original).resize(144, 144).webp({ quality: 85 }).toFile('public/logo-144.webp');
 
