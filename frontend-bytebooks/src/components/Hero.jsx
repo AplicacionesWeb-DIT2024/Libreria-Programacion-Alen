@@ -15,7 +15,7 @@ export const Hero = ({ busqueda, setBusqueda, totalLibros }) => (
 					type='search'
 					value={busqueda}
 					onChange={(e) => setBusqueda(e.target.value)}
-					placeholder='Buscá por título, autor, editorial o edición...'
+					placeholder='Busque por título, autor, editorial, edición o año...'
 					aria-label='Buscar libros'
 				/>
 				{busqueda && (

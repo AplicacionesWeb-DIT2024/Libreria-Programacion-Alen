@@ -57,7 +57,7 @@ export const BuscadorHeader = () => {
 				type='search'
 				value={texto}
 				onChange={cambiar}
-				placeholder='Buscar libros, autores, editoriales…'
+				placeholder='Buscar libros, autores, editoriales, años y ediciones…'
 				aria-label='Buscar libros'
 				enterKeyHint='search'
 			/>
