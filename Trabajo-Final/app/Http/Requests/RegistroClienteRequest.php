@@ -16,7 +16,7 @@ class RegistroClienteRequest extends FormRequest
         'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
     ];
 
-    protected const REGEX_NOMBRE = "/^[\p{L}][\p{L}\s'’.-]*$/u";
+    protected const REGEX_NOMBRE = "/^\p{L}[\p{L}\s'’-]*$/u";
 
     public function authorize(): bool
     {
@@ -104,7 +104,7 @@ class RegistroClienteRequest extends FormRequest
             ],
             'telefono' => ['nullable', 'regex:/^\d{6,14}$/'],
             'domicilio_calle' => ['required', 'string', 'max:255'],
-            'domicilio_numero' => ['required', 'string', 'max:20', 'regex:/^([0-9]+[A-Za-z]?|[Ss]\/[Nn])$/'],
+            'domicilio_numero' => ['required', 'string', 'max:6', 'regex:/^(\d{1,6}|S\/N)$/'],
             'domicilio_localidad' => ['required', 'string', 'max:255'],
             'domicilio_provincia' => ['required', 'string', Rule::in(self::PROVINCIAS)],
             'domicilio_codigo_postal' => ['required', 'regex:/^\d{4}$/'],
@@ -145,7 +145,7 @@ class RegistroClienteRequest extends FormRequest
             'pais_telefono.required_with' => 'Elija el país del teléfono.',
             'pais_telefono.in' => 'Elija un país de la lista.',
             'telefono.regex' => 'Ingrese el teléfono sin el código de país: entre 6 y 14 números (ej: 2804252123).',
-            'domicilio_numero.regex' => 'Ingrese un número de calle válido (por ejemplo 1234, 12B o S/N).',
+            'domicilio_numero.regex' => 'Use solo números (hasta 6), o S/N si no tiene número.',
             'domicilio_provincia.in' => 'Elija una provincia de la lista.',
             'domicilio_codigo_postal.regex' => 'El código postal debe tener 4 números.',
             'foto_perfil.image'     => 'El archivo debe ser una imagen.',

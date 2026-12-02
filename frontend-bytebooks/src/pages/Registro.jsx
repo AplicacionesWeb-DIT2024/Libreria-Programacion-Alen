@@ -6,7 +6,21 @@ import { SelectorFoto } from '../components/SelectorFoto';
 import { Icon } from '../components/Icon';
 import { SelectorPais } from '../components/SelectorPais';
 import { PAIS_POR_DEFECTO, buscarPais, limpiarTelefono } from '../utils/Paises';
-import {limpiar, aFormData, validarFoto, PROVINCIAS,fechaMaximaNacimiento,prepararRegistro,requisitosPassword,validarCampo,validarRegistro,} from '../utils/validaciones';
+import {
+	AYUDAS,
+	FECHA_MINIMA,
+	PROVINCIAS,
+	aFormData,
+	ajustarFecha,
+	fechaMaximaNacimiento,
+	filtrarCampo,
+	limpiar,
+	prepararRegistro,
+	requisitosPassword,
+	validarCampo,
+	validarFoto,
+	validarRegistro,
+} from '../utils/validaciones';
 import './Auth.css';
 import { useToast } from '../context/ToastContext';
 import { useConexion } from '../hooks/useConexion';
@@ -38,6 +52,7 @@ export const Registro = () => {
 
 	const [datos, setDatos] = useState(INICIAL);
 	const [errores, setErrores] = useState({});
+	const [avisos, setAvisos] = useState({});
 	const [tocados, setTocados] = useState({});
 	const [errorGeneral, setErrorGeneral] = useState('');
 	const [enviando, setEnviando] = useState(false);
@@ -59,7 +74,9 @@ export const Registro = () => {
 	const iniciales = `${limpiar(datos.nombre)[0] ?? ''}${limpiar(datos.apellido)[0] ?? ''}`.toUpperCase();
 
 	const cambiar = (e) => {
-		const { name, value } = e.target;
+		const { name } = e.target;
+		const { valor: value, aviso } = filtrarCampo(name, e.target.value);
+		setAvisos((a) => ({ ...a, [name]: aviso }));
 		const nuevos = { ...datos, [name]: value };
 		setDatos(nuevos);
 		setErrorGeneral('');
@@ -75,8 +92,19 @@ export const Registro = () => {
 
 	const salir = (e) => {
 		const { name } = e.target;
+		let nuevos = datos;
+
+		if (name === 'fecha_nacimiento') {
+			const { valor, aviso } = ajustarFecha(datos.fecha_nacimiento);
+			if (aviso) {
+				nuevos = { ...datos, fecha_nacimiento: valor };
+				setDatos(nuevos);
+			}
+			setAvisos((a) => ({ ...a, fecha_nacimiento: aviso }));
+		}
+
 		setTocados((t) => ({ ...t, [name]: true }));
-		setErrores((er) => ({ ...er, [name]: validarCampo(name, datos) }));
+		setErrores((er) => ({ ...er, [name]: validarCampo(name, nuevos) }));
 	};
 
 	const enfocarPrimerError = (errs) => {
@@ -126,9 +154,13 @@ export const Registro = () => {
 		}
 	};
 
-	const props = (campo, ayuda) => ({
-		...ariaCampo(campo, errores[campo], ayuda),
-		value: datos[campo],
+	const errorDe = (campo) => errores[campo] || avisos[campo];
+
+	const campo = (nombre, ayuda = AYUDAS[nombre]) => ({ id: nombre, error: errorDe(nombre), ayuda });
+
+	const props = (nombre, ayuda = AYUDAS[nombre]) => ({
+		...ariaCampo(nombre, errorDe(nombre), ayuda),
+		value: datos[nombre],
 		onChange: cambiar,
 		onBlur: salir,
 	});
@@ -149,7 +181,7 @@ export const Registro = () => {
 				<div className='auth-head'>
 					<img src='/logo-144.webp' alt='' width='72' height='72' />
 					<h1>Crear cuenta</h1>
-					<p>Registrese para comprar libros y recibirlos en su casa.</p>
+					<p>Regístrese para comprar libros y recibirlos en su casa.</p>
 				</div>
 
 				{errorGeneral && (
@@ -180,22 +212,17 @@ export const Registro = () => {
 						/>
 					</Campo>
 						<div className='form-grid'>
-							<Campo id='nombre' label='Nombre' error={errores.nombre}>
-								<input {...props('nombre')} type='text' autoComplete='given-name' />
+							<Campo {...campo('nombre')} label='Nombre'>
+								<input {...props('nombre')} type='text' autoComplete='given-name' maxLength={255} />
 							</Campo>
-							<Campo id='apellido' label='Apellido' error={errores.apellido}>
-								<input {...props('apellido')} type='text' autoComplete='family-name' />
+							<Campo {...campo('apellido')} label='Apellido'>
+								<input {...props('apellido')} type='text' autoComplete='family-name' maxLength={255} />
 							</Campo>
-							<Campo
-								id='fecha_nacimiento'
-								label='Fecha de nacimiento'
-								error={errores.fecha_nacimiento}
-								ayuda='Debe ser mayor de 18 años.'
-							>
+							<Campo {...campo('fecha_nacimiento')} label='Fecha de nacimiento'>
 								<input
-									{...props('fecha_nacimiento', 'Debe ser mayor de 18 años.')}
+									{...props('fecha_nacimiento')}
 									type='date'
-									min='1900-01-01'
+									min={FECHA_MINIMA}
 									max={fechaMaximaNacimiento()}
 									autoComplete='bday'
 								/>
@@ -204,7 +231,7 @@ export const Registro = () => {
 								id='telefono'
 								label='Teléfono'
 								opcional
-								error={errores.telefono || errores.pais_telefono}
+								error={errorDe('telefono') || errores.pais_telefono}
 								ayuda={ayudaTelefono}
 							>
 								<div className='telefono-grupo'>
@@ -218,8 +245,9 @@ export const Registro = () => {
 									<input
 										{...props('telefono', ayudaTelefono)}
 										type='tel'
-										inputMode='tel'
+										inputMode='numeric'
 										autoComplete='tel-national'
+										maxLength={14}
 										placeholder='Ej: 2804252123'
 									/>
 								</div>
@@ -230,21 +258,16 @@ export const Registro = () => {
 					<fieldset className='form-section'>
 						<legend>Tu cuenta</legend>
 						<div className='form-grid'>
-							<Campo
-								id='username'
-								label='Nombre de usuario'
-								error={errores.username}
-								ayuda='Entre 4 y 50 caracteres: letras, números, . _ -'
-							>
+							<Campo {...campo('username')} label='Nombre de usuario'>
 								<input
-									{...props('username', 'Entre 4 y 50 caracteres: letras, números, . _ -')}
+									{...props('username')}
 									type='text'
 									autoComplete='username'
 									autoCapitalize='none'
 									spellCheck='false'
 								/>
 							</Campo>
-							<Campo id='email' label='Email' error={errores.email}>
+							<Campo {...campo('email')} label='Email'>
 								<input
 									{...props('email')}
 									type='email'
@@ -276,13 +299,13 @@ export const Registro = () => {
 					<fieldset className='form-section'>
 						<legend>Domicilio de entrega</legend>
 						<div className='form-grid form-grid-address'>
-							<Campo id='domicilio_calle' label='Calle' error={errores.domicilio_calle} className='span-calle'>
+							<Campo {...campo('domicilio_calle')} label='Calle' className='span-calle'>
 								<input {...props('domicilio_calle')} type='text' autoComplete='address-line1' />
 							</Campo>
-							<Campo id='domicilio_numero' label='Número' error={errores.domicilio_numero}>
-								<input {...props('domicilio_numero')} type='text' placeholder='1234 o S/N' />
+							<Campo {...campo('domicilio_numero')} label='Número'>
+								<input {...props('domicilio_numero')} type='text' maxLength={6} placeholder='1234 o S/N' />
 							</Campo>
-							<Campo id='domicilio_localidad' label='Localidad' error={errores.domicilio_localidad} className='span-2'>
+							<Campo {...campo('domicilio_localidad')} label='Localidad' className='span-2'>
 								<input {...props('domicilio_localidad')} type='text' autoComplete='address-level2' />
 							</Campo>
 							<Campo id='domicilio_provincia' label='Provincia' error={errores.domicilio_provincia} className='span-2'>
@@ -298,7 +321,7 @@ export const Registro = () => {
 									<Icon name='chevronDown' size={16} className='select-arrow' />
 								</div>
 							</Campo>
-							<Campo id='domicilio_codigo_postal' label='Código postal' error={errores.domicilio_codigo_postal}>
+							<Campo {...campo('domicilio_codigo_postal')} label='Código postal'>
 								<input
 									{...props('domicilio_codigo_postal')}
 									type='text'
@@ -317,7 +340,7 @@ export const Registro = () => {
 				</form>
 
 				<p className='auth-switch'>
-					¿Ya tiene cuenta? <Link to='/login'>Inicia sesión aqui</Link>
+					¿Ya tiene cuenta? <Link to='/login'>Inicie sesión aquí</Link>
 				</p>
 			</div>
 		</main>

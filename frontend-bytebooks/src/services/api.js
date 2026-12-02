@@ -127,3 +127,7 @@ export const enviarCodigoApi = (token) => request('/verificacion/enviar', { meth
 
 export const verificarCodigoApi = (codigo, token) =>
 	request('/verificacion/verificar', { method: 'POST', body: { codigo }, token });
+
+export const olvidePasswordApi = (email) => request('/password/olvidar', { method: 'POST', body: { email } });
+
+export const restablecerPasswordApi = (datos) => request('/password/restablecer', { method: 'POST', body: datos });

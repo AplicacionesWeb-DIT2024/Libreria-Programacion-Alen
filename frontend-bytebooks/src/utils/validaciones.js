@@ -1,5 +1,3 @@
-
-
 export const PROVINCIAS = [
 	'Buenos Aires', 'Ciudad Autónoma de Buenos Aires', 'Catamarca', 'Chaco', 'Chubut',
 	'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja',
@@ -8,12 +6,62 @@ export const PROVINCIAS = [
 ];
 
 const REGEX = {
-	nombre: /^[\p{L}][\p{L}\s'’.-]*$/u,
+	nombre: /^\p{L}[\p{L}\s'’-]*$/u,
 	username: /^[A-Za-z0-9._-]+$/,
 	email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
-	telefono: /^\+?[0-9\s-]{6,20}$/,
-	numero: /^([0-9]+[A-Za-z]?|[Ss]\/[Nn])$/,
+	telefono: /^\d{6,14}$/,
+	numero: /^(\d{1,6}|S\/N)$/,
 	codigoPostal: /^\d{4}$/,
+};
+
+export const AYUDAS = {
+	nombre: 'Se permiten solo letras, espacios, apóstrofes y guiones. Debe empezar con una letra.',
+	apellido: 'Se permiten solo letras, espacios, apóstrofes y guiones. Debe empezar con una letra.',
+	fecha_nacimiento: 'Debe ser mayor de 18 años.',
+	username: 'Entre 4 y 50 caracteres: letras, números, . _ -',
+	email: 'Debe tener formato usuario@dominio.com',
+	domicilio_calle: 'Indique la calle de su domicilio.',
+	domicilio_numero: 'Solo números, o S/N si no tiene número.',
+	domicilio_localidad: 'Indique su localidad.',
+	domicilio_codigo_postal: 'Solo 4 números.',
+	password_actual: 'Ingrese su contraseña actual.',
+};
+
+const soloNombre = (v) =>
+	v
+		.replace(/[^\p{L}\s'’-]/gu, '') 
+		.replace(/^[^\p{L}]+/u, ''); 
+
+const soloNumeros = (v) => v.replace(/\D/g, '');
+
+const numeroDeCalle = (v) => {
+	const texto = v.toUpperCase().replace(/\s/g, '');
+	if (!texto.startsWith('S')) return soloNumeros(texto);
+	if (texto.startsWith('SN')) return 'S/N';
+	let resultado = '';
+	for (const c of texto) {
+		if (c !== 'S/N'[resultado.length]) break;
+		resultado += c;
+	}
+	return resultado;
+};
+
+const AVISO_NOMBRE = 'Solo se permiten letras, espacios, apóstrofes y guiones, y debe empezar con una letra.';
+
+const FILTROS = {
+	nombre: { filtrar: soloNombre, aviso: AVISO_NOMBRE },
+	apellido: { filtrar: soloNombre, aviso: AVISO_NOMBRE },
+	telefono: { filtrar: soloNumeros, aviso: 'El teléfono lleva solo números (sin espacios, guiones ni +).' },
+	domicilio_numero: { filtrar: numeroDeCalle, aviso: 'Use solo números, o S/N si no tiene número.' },
+	domicilio_codigo_postal: { filtrar: soloNumeros, aviso: 'El código postal lleva solo números.' },
+};
+
+
+export const filtrarCampo = (campo, valor) => {
+	const filtro = FILTROS[campo];
+	if (!filtro) return { valor, aviso: null };
+	const limpio = filtro.filtrar(valor);
+	return { valor: limpio, aviso: limpio.length < valor.length ? filtro.aviso : null };
 };
 
 export const limpiar = (valor) => String(valor ?? '').trim().replace(/\s+/g, ' ');
@@ -21,11 +69,25 @@ export const limpiar = (valor) => String(valor ?? '').trim().replace(/\s+/g, ' '
 const aISO = (fecha) =>
 	`${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
 
+export const FECHA_MINIMA = '1900-01-01';
+
 export const fechaMaximaNacimiento = () => {
 	const hoy = new Date();
 	const limite = new Date(hoy.getFullYear() - 18, hoy.getMonth(), hoy.getDate());
 	if (limite.getMonth() !== hoy.getMonth()) limite.setDate(0);
 	return aISO(limite);
+};
+
+export const ajustarFecha = (valor) => {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(valor ?? '')) return { valor, aviso: null };
+	const maxima = fechaMaximaNacimiento();
+	if (valor > maxima) {
+		return { valor: maxima, aviso: 'La fecha se ajustó a la máxima permitida: debe ser mayor de 18 años.' };
+	}
+	if (valor < FECHA_MINIMA) {
+		return { valor: FECHA_MINIMA, aviso: 'La fecha se ajustó a la mínima permitida (01/01/1900).' };
+	}
+	return { valor, aviso: null };
 };
 
 export const requisitosPassword = (password = '') => [
@@ -39,22 +101,22 @@ const REGLAS = {
 		v = limpiar(v);
 		if (!v) return 'Ingrese su nombre.';
 		if (v.length > 255) return 'El nombre no puede superar los 255 caracteres.';
-		if (!REGEX.nombre.test(v)) return 'El nombre solo puede contener letras, espacios, apóstrofes, puntos y guiones.';
+		if (!REGEX.nombre.test(v)) return 'El nombre solo puede tener letras, espacios, apóstrofes y guiones, y debe empezar con una letra.';
 	},
 	apellido: (v) => {
 		v = limpiar(v);
 		if (!v) return 'Ingrese su apellido.';
 		if (v.length > 255) return 'El apellido no puede superar los 255 caracteres.';
-		if (!REGEX.nombre.test(v)) return 'El apellido solo puede contener letras, espacios, apóstrofes, puntos y guiones.';
+		if (!REGEX.nombre.test(v)) return 'El apellido solo puede tener letras, espacios, apóstrofes y guiones, y debe empezar con una letra.';
 	},
 	fecha_nacimiento: (v) => {
 		if (!v) return 'Ingrese su fecha de nacimiento.';
-		if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '1900-01-01') return 'Ingrese una fecha de nacimiento válida.';
-		if (v > fechaMaximaNacimiento()) return 'Debe ser mayor de 18 años para registrarte.';
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < FECHA_MINIMA) return 'Ingrese una fecha de nacimiento válida.';
+		if (v > fechaMaximaNacimiento()) return 'Debe ser mayor de 18 años para registrarse.';
 	},
 	telefono: (v) => {
 		v = limpiar(v);
-		if (v && !REGEX.telefono.test(v)) return 'Use solo números, espacios, guiones y un + al inicio (entre 6 y 20 caracteres).';
+		if (v && !REGEX.telefono.test(v)) return 'El teléfono debe tener entre 6 y 14 números.';
 	},
 	username: (v) => {
 		v = limpiar(v);
@@ -86,7 +148,7 @@ const REGLAS = {
 	domicilio_numero: (v) => {
 		v = limpiar(v);
 		if (!v) return 'Ingrese el número.';
-		if (!REGEX.numero.test(v)) return 'Ej: 1234, 12B o S/N.';
+		if (!REGEX.numero.test(v)) return 'Use solo números (hasta 6), o S/N si no tiene número.';
 	},
 	domicilio_localidad: (v) => {
 		v = limpiar(v);
@@ -95,7 +157,7 @@ const REGLAS = {
 	},
 	domicilio_provincia: (v) => {
 		if (!v) return 'Elija una provincia.';
-		if (!PROVINCIAS.includes(v)) return 'Elegí una provincia de la lista.';
+		if (!PROVINCIAS.includes(v)) return 'Elija una provincia de la lista.';
 	},
 	domicilio_codigo_postal: (v) => {
 		v = limpiar(v);

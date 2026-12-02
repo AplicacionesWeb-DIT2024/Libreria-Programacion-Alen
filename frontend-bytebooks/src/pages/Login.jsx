@@ -98,6 +98,9 @@ export const Login = () => {
 							onChange={cambiar}
 						/>
 					</Campo>
+					<Link to='/olvide-contrasena' className='auth-olvide'>
+						¿Olvidó su contraseña?
+					</Link>
 
 					<button type='submit' className='btn btn-primary btn-block auth-submit' disabled={enviando || !enLinea}>
 						{!enLinea ? 'Sin conexión' : enviando ? 'Ingresando…' : 'Iniciar sesión'}
