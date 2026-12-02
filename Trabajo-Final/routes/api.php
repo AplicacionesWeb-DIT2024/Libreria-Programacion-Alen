@@ -93,6 +93,19 @@ Route::post('cron/limpiar-notificaciones', function (Request $request) use ($ver
 });
 
 
+Route::get('/cron/cola', function (Request $request) use ($verificarCron) {
+      $verificarCron($request);
+
+    Artisan::call('queue:work', [
+        '--stop-when-empty' => true, 
+        '--max-time'        => 50,    
+        '--tries'           => 3,     
+    ]);
+
+    return response()->noContent();
+});
+
+
 Route::post('webhooks/mercadopago', [FacturaController::class, 'webhookMercadoPago'])
     ->name('mercadopago.webhook');
 
