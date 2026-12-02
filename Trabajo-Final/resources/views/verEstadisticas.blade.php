@@ -31,13 +31,13 @@
 <div class="row g-3 mb-4">
     <div class="col-md-6">
         <div class="card"><div class="card-body text-center">
-            <div class="text-muted small">Ingresos del mes</div>
+            <div class="text-muted small">Ingresos de este mes</div>
             <div class="fs-3 fw-bold" id="k-ingresos_mes">–</div>
         </div></div>
     </div>
     <div class="col-md-6">
         <div class="card"><div class="card-body text-center">
-            <div class="text-muted small">Ingresos del año</div>
+            <div class="text-muted small">Ingresos de este año</div>
             <div class="fs-3 fw-bold" id="k-ingresos_anio">–</div>
         </div></div>
     </div>
@@ -64,8 +64,8 @@
     <div class="btn-group btn-group-sm" id="grp-periodo">
         <button class="btn btn-outline-primary" data-v="dia">Hoy</button>
         <button class="btn btn-outline-primary" data-v="semana">Últimos 7 dias</button>
-        <button class="btn btn-outline-primary active" data-v="mes">Mes</button>
-        <button class="btn btn-outline-primary" data-v="anio">Año</button>
+        <button class="btn btn-outline-primary active" data-v="mes">Este mes</button>
+        <button class="btn btn-outline-primary" data-v="anio">Este año</button>
     </div>
 </div>
 
