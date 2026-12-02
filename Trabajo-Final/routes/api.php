@@ -93,7 +93,7 @@ Route::post('cron/limpiar-notificaciones', function (Request $request) use ($ver
 });
 
 
-Route::get('/cron/cola', function (Request $request) use ($verificarCron) {
+Route::post('/cron/cola', function (Request $request) use ($verificarCron) {
       $verificarCron($request);
 
     Artisan::call('queue:work', [
