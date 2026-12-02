@@ -15,6 +15,10 @@ const claseStock = (stock) => (stock === 1 ? 'card-stock-ultimo' : stock <= POCO
 
 const unirConY = (lista) => (lista.length <= 1 ? lista[0] ?? '' : `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}`);
 
+const TEXTO_VOLVER = {
+	pedidos: 'Volver a Mis pedidos',
+	deseados: 'Volver a la lista de deseados',
+};
 
 const Pestanias = ({ pestanias }) => {
 	const [activa, setActiva] = useState(pestanias[0].id);
@@ -107,11 +111,13 @@ export const LibroDetalle = ({ carrito }) => {
 
 	const pasos = location.state?.pasos ?? 1;
 	const directo = location.state?.directo ?? location.key === 'default';
+	const origen = location.state?.origen;
 	const volver = () => (directo ? navigate('/') : navigate(-pasos));
+	const textoVolver = (!directo && TEXTO_VOLVER[origen]) || 'Volver al catálogo';
 
 	const Volver = (
 		<button type='button' className='volver-link' onClick={volver}>
-			<Icon name='arrowLeft' size={18} /> Volver al catálogo
+			<Icon name='arrowLeft' size={18} /> {textoVolver}
 		</button>
 	);
 
@@ -348,10 +354,10 @@ export const LibroDetalle = ({ carrito }) => {
 			<Pestanias pestanias={pestanias} />
 
 			{relacionados.autor && (
-				<CarruselLibros titulo={`Más libros del mismo autor`} libros={relacionados.autor.libros} pasos={pasos} directo={directo} />
+				<CarruselLibros titulo={`Más libros del mismo autor`} libros={relacionados.autor.libros} pasos={pasos} directo={directo} origen={origen} />
 			)}
 			{relacionados.editorial && (
-				<CarruselLibros titulo={`Más libros de la misma editorial`} libros={relacionados.editorial.libros} pasos={pasos} directo={directo} />
+				<CarruselLibros titulo={`Más libros de la misma editorial`} libros={relacionados.editorial.libros} pasos={pasos} directo={directo} origen={origen} />
 			)}
 		</main>
 	);

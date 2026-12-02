@@ -159,7 +159,7 @@ const TarjetaPedido = ({ pedido, pedidoPendiente }) => {
 										<div className='pedido-item-info'>
 											<p className='cart-name'>
 												{disponible ? (
-													<Link to={`/libro/${item.libro}`} className='pedido-item-link' onClick={() => setParams({ pedido: String(pedido.id) }, { replace: true })}>
+													<Link to={`/libro/${item.libro}`} state={{ origen: 'pedidos' }} className='pedido-item-link' onClick={() => setParams({ pedido: String(pedido.id) }, { replace: true })}>
 														{item.nombre}
 													</Link>
 												) : (

@@ -99,7 +99,7 @@ const FilaDeseado = ({ libro, enCarrito, onAgregar, onQuitar }) => {
 			<div className='deseado-info'>
 				<h3>
 					{disponible ? (
-						<Link to={`/libro/${libro.id}`} className='deseado-link'>
+						<Link to={`/libro/${libro.id}`} state={{ origen: 'deseados' }} className='deseado-link'>
 							{libro.nombre}
 						</Link>
 					) : (
