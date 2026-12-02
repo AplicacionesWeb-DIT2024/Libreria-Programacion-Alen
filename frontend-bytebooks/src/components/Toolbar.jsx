@@ -6,6 +6,7 @@ const ETIQUETAS = {
 	subcategoria: 'Subcategoría',
 	editorial: 'Editorial',
 	autor: 'Autor',
+	idioma: 'Idioma',
 	precioMin: 'Desde',
 	precioMax: 'Hasta',
 };
