@@ -17,6 +17,7 @@ export const SelectorLocalidad = ({
 	invalido,
 	deshabilitado,
 	describedBy,
+	onSinProvincia,
 }) => {
 	const { lista, cargando, error, reintentar } = useLocalidades(provinciaId);
 	const idLista = useId();
@@ -99,7 +100,7 @@ export const SelectorLocalidad = ({
 
 	return (
 		<div className='selector-localidad'>
-			<div className='selector-localidad-campo'>
+			<div className='selector-localidad-campo' onClick={sinProvincia ? onSinProvincia : undefined}>
 				<Icon name='search' size={18} className='selector-localidad-lupa' />
 				<input
 					ref={refInput}

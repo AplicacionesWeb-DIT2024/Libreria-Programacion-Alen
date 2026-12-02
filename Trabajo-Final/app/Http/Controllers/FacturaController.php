@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use MercadoPago\MercadoPagoConfig;
 use MercadoPago\Client\Payment\PaymentRefundClient;
 use Illuminate\Validation\Rule;
-use App\Http\Requests\RegistroClienteRequest;
+use App\Models\Localidad;
 class FacturaController extends Controller
 {
 
@@ -162,11 +162,26 @@ class FacturaController extends Controller
             'detalles' => ['required', 'array', 'min:1'],
             'detalles.*.libro' => ['required', 'integer', 'exists:libros,id'],
             'detalles.*.cantidad' => ['required', 'integer', 'min:1'],
-            'domicilio_calle' => ['required', 'string', 'max:255'],
-            'domicilio_localidad' => ['required', 'string', 'max:255'],
-            'domicilio_numero' => ['required', 'string', 'max:20', 'regex:/^([0-9]+[A-Za-z]?|[Ss]\/[Nn])$/'],
-            'domicilio_provincia' => ['required', 'string', Rule::in(RegistroClienteRequest::PROVINCIAS)],
+            'domicilio_calle' => ['required', 'string', 'max:255', 'regex:/^[\p{L}\d][\p{L}\d\s.-]*$/u'],
+            'domicilio_numero' => ['required', 'string', 'max:6', 'regex:/^(\d{1,6}|S\/N)$/'],
+            'domicilio_provincia' => ['required', 'string', 'exists:provincias,nombre'],
+            'domicilio_localidad' => [
+                'required', 'string', 'max:255',
+                function ($attribute, $value, $fail) use ($request) {
+                    $existe = Localidad::where('nombre', $value)
+                        ->whereHas('provincia', fn ($q) => $q->where('nombre', $request->input('domicilio_provincia')))
+                        ->exists();
+                    if (! $existe) {
+                        $fail('Elija una localidad de la lista.');
+                    }
+                },
+            ],
             'domicilio_codigo_postal' => ['required', 'digits:4'],
+        ], [
+            'domicilio_calle.regex' => 'La calle solo puede tener letras, números, espacios, puntos y guiones.',
+            'domicilio_numero.regex' => 'Use solo números (hasta 6), o S/N si no tiene número.',
+            'domicilio_provincia.exists' => 'Elija una provincia de la lista.',
+            'domicilio_codigo_postal.digits' => 'El código postal debe tener 4 números.',
         ]);
 
         try {

@@ -19,6 +19,10 @@
 	padding-left: 40px;
 }
 
+.selector-localidad input:disabled {
+	pointer-events: none;
+}
+
 .selector-localidad-lista {
 	position: absolute;
 	z-index: 30;
