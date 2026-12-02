@@ -1,11 +1,10 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Campo, ariaCampo } from './Campo';
 import { Icon } from './Icon';
 import { SelectorLocalidad } from './SelectorLocalidad';
 import { useLocalidades, useProvincias } from '../hooks/useUbicaciones';
-import { filtrarCampo } from '../utils/validaciones';
+import { AYUDAS, filtrarCampo } from '../utils/validaciones';
 import './EnvioPedido.css';
-
 
 export const DOMICILIO_VACIO = {
 	domicilio_calle: '',
@@ -55,10 +54,19 @@ export const validarDomicilio = (d) => {
 export const CAMPOS_DOMICILIO = [
 	'domicilio_calle',
 	'domicilio_numero',
-	'domicilio_codigo_postal',
 	'domicilio_provincia',
 	'domicilio_localidad',
+	'domicilio_codigo_postal',
 ];
+
+const DURACION_AVISO = 4000;
+
+const AYUDA = {
+	domicilio_calle: AYUDAS.domicilio_calle,
+	domicilio_numero: AYUDAS.domicilio_numero,
+	domicilio_localidad: AYUDAS.localidad_id,
+	domicilio_codigo_postal: AYUDAS.domicilio_codigo_postal,
+};
 export const idCampoEnvio = (campo) => `envio_${campo}`;
 
 export const EnvioPedido = ({ cliente, tipo, onTipo, otro, onCambiarOtro, errores = {}, deshabilitado = false }) => {
@@ -66,12 +74,38 @@ export const EnvioPedido = ({ cliente, tipo, onTipo, otro, onCambiarOtro, errore
 	const localidades = useLocalidades(otro.provincia_id);
 	const ultimoSugerido = useRef(null);
 
-	const props = (campo) => ({
-		...ariaCampo(idCampoEnvio(campo), errores[campo]),
-		value: otro[campo],
-		onChange: (e) => onCambiarOtro(campo, filtrarCampo(campo, e.target.value).valor),
-		disabled: deshabilitado,
+	const [avisos, setAvisos] = useState({});
+	const timers = useRef({});
+	useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
+
+	const mostrarAviso = (campo, aviso) => {
+		clearTimeout(timers.current[campo]);
+		setAvisos((a) => ({ ...a, [campo]: aviso }));
+		timers.current[campo] = setTimeout(() => setAvisos((a) => ({ ...a, [campo]: null })), DURACION_AVISO);
+	};
+
+	const campo = (nombre) => ({
+		id: idCampoEnvio(nombre),
+		error: errores[nombre],
+		aviso: avisos[nombre],
+		ayuda: AYUDA[nombre],
 	});
+
+	const props = (nombre) => {
+		const id = idCampoEnvio(nombre);
+		const aria = ariaCampo(id, errores[nombre], AYUDA[nombre]);
+		if (!errores[nombre] && avisos[nombre]) aria['aria-describedby'] = `${id}-aviso`;
+		return {
+			...aria,
+			value: otro[nombre],
+			onChange: (e) => {
+				const { valor, aviso } = filtrarCampo(nombre, e.target.value);
+				if (aviso) mostrarAviso(nombre, aviso);
+				onCambiarOtro(nombre, valor);
+			},
+			disabled: deshabilitado,
+		};
+	};
 
 	const cpEsAutomatico = () => {
 		const cp = otro.domicilio_codigo_postal;
@@ -138,24 +172,14 @@ export const EnvioPedido = ({ cliente, tipo, onTipo, otro, onCambiarOtro, errore
 
 			{tipo === 'otro' && (
 				<div className='envio-form'>
-					<Campo id={idCampoEnvio('domicilio_calle')} label='Calle' error={errores.domicilio_calle} className='envio-calle'>
+					<Campo {...campo('domicilio_calle')} label='Calle'>
 						<input {...props('domicilio_calle')} type='text' autoComplete='shipping address-line1' />
 					</Campo>
-					<Campo id={idCampoEnvio('domicilio_numero')} label='Número' error={errores.domicilio_numero}>
+					<Campo {...campo('domicilio_numero')} label='Número'>
 						<input {...props('domicilio_numero')} type='text' maxLength={6} placeholder='1234 o S/N' />
 					</Campo>
-					<Campo id={idCampoEnvio('domicilio_codigo_postal')} label='Código postal' error={errores.domicilio_codigo_postal}>
-						<input
-							{...props('domicilio_codigo_postal')}
-							type='text'
-							inputMode='numeric'
-							maxLength={4}
-							autoComplete='shipping postal-code'
-							placeholder='Ej: 9100'
-						/>
-					</Campo>
 
-					<Campo id={idProvincia} label='Provincia' error={errores.domicilio_provincia} className='envio-provincia'>
+					<Campo id={idProvincia} label='Provincia' error={errores.domicilio_provincia}>
 						<div className='select-wrap'>
 							<select
 								{...ariaCampo(idProvincia, errores.domicilio_provincia)}
@@ -175,7 +199,7 @@ export const EnvioPedido = ({ cliente, tipo, onTipo, otro, onCambiarOtro, errore
 						</div>
 					</Campo>
 
-					<Campo id={idLocalidad} label='Localidad' error={errores.domicilio_localidad} className='envio-provincia'>
+					<Campo {...campo('domicilio_localidad')} label='Localidad'>
 						<SelectorLocalidad
 							id={idLocalidad}
 							name={idLocalidad}
@@ -183,9 +207,20 @@ export const EnvioPedido = ({ cliente, tipo, onTipo, otro, onCambiarOtro, errore
 							value={otro.localidad_id}
 							onElegir={elegirLocalidad}
 							invalido={Boolean(errores.domicilio_localidad)}
-							describedBy={errores.domicilio_localidad ? `${idLocalidad}-error` : undefined}
+							describedBy={errores.domicilio_localidad ? `${idLocalidad}-error` : `${idLocalidad}-help`}
 							deshabilitado={deshabilitado}
 							onSinProvincia={() => document.getElementById(idProvincia)?.focus()}
+						/>
+					</Campo>
+
+					<Campo {...campo('domicilio_codigo_postal')} label='Código postal'>
+						<input
+							{...props('domicilio_codigo_postal')}
+							type='text'
+							inputMode='numeric'
+							maxLength={4}
+							autoComplete='shipping postal-code'
+							placeholder='Ej: 9100'
 						/>
 					</Campo>
 				</div>
