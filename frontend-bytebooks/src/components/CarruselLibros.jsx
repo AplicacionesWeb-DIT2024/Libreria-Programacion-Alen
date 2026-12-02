@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from './Icon';
 import { formatearPrecio } from '../utils/libros';
 import './CarruselLibros.css';
+import { srcSetCloudinary, urlCloudinary } from '../utils/imagenes';
 
 const TarjetaMini = ({ libro, estado }) => {
 	const sinStock = libro.sin_stock === true || Number(libro.stock ?? 0) <= 0;
@@ -10,7 +11,13 @@ const TarjetaMini = ({ libro, estado }) => {
 		<Link to={`/libro/${libro.id}`} state={estado} className={`mini ${sinStock ? 'mini-sin-stock' : ''}`}>
 			<span className='mini-tapa'>
 				{libro.imagenes?.[0] ? (
-					<img src={libro.imagenes[0]} alt='' loading='lazy' />
+					<img
+						src={urlCloudinary(libro.imagenes[0], 270)}
+						srcSet={srcSetCloudinary(libro.imagenes[0], [180, 270, 360])}
+						sizes='(max-width: 560px) 32vw, 152px'
+						alt=''
+						loading='lazy'
+					/>
 				) : (
 					<Icon name='book' size={36} strokeWidth={1.2} />
 				)}
