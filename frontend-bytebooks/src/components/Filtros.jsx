@@ -63,6 +63,14 @@ export const Filtros = ({ filtros, setFiltro, opciones, onLimpiar, hayFiltros, a
 				opciones={opciones.autores}
 				onChange={(v) => setFiltro('autor', v)}
 			/>
+			<Selector
+				id='f-idioma'
+				label='Idioma'
+				todos='Todos'
+				valor={filtros.idioma}
+				opciones={opciones.idiomas}
+				onChange={(v) => setFiltro('idioma', v)}
+			/>
 
 			<fieldset className='field'>
 				<legend>Precio</legend>
