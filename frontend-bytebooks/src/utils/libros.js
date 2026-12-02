@@ -80,7 +80,7 @@ export const filtrarLibros = (libros, busqueda, filtros) => {
 		if (filtros.autor && !l.autor.split(',').map((a) => a.trim()).includes(filtros.autor)) return false;
 		if (l.precio < min || l.precio > max) return false;
 		if (!q) return true;
-		const texto = sinTildes([l.nombre, l.autor, l.editorial, l.categoria, l.subcategoria, l.isbn].join(' '));
+		const texto = sinTildes([l.nombre, l.autor, l.editorial, l.categoria, l.subcategoria,l.anio,l.edicion && `${l.edicion}ª edición`, l.edicion && `${l.edicion}a edicion`].join(' '));
 		return q.split(/\s+/).every((palabra) => texto.includes(palabra));
 	});
 };
