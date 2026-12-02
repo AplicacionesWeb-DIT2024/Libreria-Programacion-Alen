@@ -2,16 +2,17 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useDeseados } from '../context/ListaDeseadosContext';
-import { formatearPrecio, obtenerOpciones, sinTildes } from '../utils/libros';
+import { formatearPrecio, idiomaDe, obtenerOpciones, sinTildes } from '../utils/libros';
 import './Deseados.css';
 
-const FILTROS_VACIOS = { categoria: '', subcategoria: '', editorial: '', autor: '' };
+const FILTROS_VACIOS = { categoria: '', subcategoria: '', editorial: '', autor: '', idioma: '' };
 
 const ETIQUETAS_FILTRO = {
 	categoria: 'Categoría',
 	subcategoria: 'Subcategoría',
 	editorial: 'Editorial',
 	autor: 'Autor',
+	idioma: 'Idioma',
 };
 
 const ORDENES = [
@@ -135,7 +136,7 @@ const FilaDeseado = ({ libro, enCarrito, onAgregar, onQuitar }) => {
 						{estado.texto}
 					</button>
 				)}
-				{sePuedeComprar && enCarrito > 0 && <span className='deseado-en-carrito'>Ya tienes {enCarrito} en el carrito</span>}
+				{sePuedeComprar && enCarrito > 0 && <span className='deseado-en-carrito'>Ya tiene {enCarrito} en el carrito</span>}
 				<button type='button' className='deseado-quitar' onClick={() => onQuitar(libro)}>
 					<Icon name='heart' size={16} /> Quitar
 				</button>
@@ -180,6 +181,7 @@ export const Deseados = ({ carrito }) => {
 			if (filtros.subcategoria && l.subcategoria !== filtros.subcategoria) return false;
 			if (filtros.editorial && l.editorial !== filtros.editorial) return false;
 			if (filtros.autor && !l.autor.split(',').map((a) => a.trim()).includes(filtros.autor)) return false;
+			if (filtros.idioma && idiomaDe(l) !== filtros.idioma) return false;
 			return !q || q.split(/\s+/).every((palabra) => sinTildes(l.nombre).includes(palabra));
 		});
 		return [...filtrados].sort(COMPARAR[orden]);
@@ -223,66 +225,78 @@ export const Deseados = ({ carrito }) => {
 			) : (
 				<>
 					<div className='deseados-barra' role='search'>
-						<div className='deseados-buscar'>
-							<Icon name='search' size={18} />
-							<label htmlFor='deseados-buscar' className='sr-only'>
-								Buscar por título
-							</label>
-							<input
-								id='deseados-buscar'
-								type='search'
-								placeholder='Buscar por título…'
-								value={busqueda}
-								onChange={(e) => setBusqueda(e.target.value)}
-								disabled={cargando}
-							/>
+						<div className='deseados-barra-fila'>
+							<div className='deseados-buscar'>
+								<Icon name='search' size={18} />
+								<label htmlFor='deseados-buscar' className='sr-only'>
+									Buscar por título
+								</label>
+								<input
+									id='deseados-buscar'
+									type='search'
+									placeholder='Buscar por título…'
+									value={busqueda}
+									onChange={(e) => setBusqueda(e.target.value)}
+									disabled={cargando}
+								/>
+							</div>
+
+							<div className='deseados-orden'>
+								<label htmlFor='deseados-orden'>Ordenar:</label>
+								<div className='select-wrap'>
+									<select id='deseados-orden' value={orden} onChange={(e) => setOrden(e.target.value)} disabled={cargando}>
+										{ORDENES.map((o) => (
+											<option key={o.valor} value={o.valor}>
+												{o.texto}
+											</option>
+										))}
+									</select>
+									<Icon name='chevronDown' size={16} className='select-arrow' />
+								</div>
+							</div>
 						</div>
 
-						<Desplegable
-							id='deseados-categoria'
-							etiqueta='Categoría'
-							valor={filtros.categoria}
-							opciones={opciones.categorias}
-							onChange={(v) => setFiltro('categoria', v)}
-							deshabilitado={cargando}
-						/>
-						<Desplegable
-							id='deseados-subcategoria'
-							etiqueta='Subcategoría'
-							valor={filtros.subcategoria}
-							opciones={opciones.subcategorias}
-							onChange={(v) => setFiltro('subcategoria', v)}
-							deshabilitado={cargando}
-						/>
-						<Desplegable
-							id='deseados-editorial'
-							etiqueta='Editorial'
-							valor={filtros.editorial}
-							opciones={opciones.editoriales}
-							onChange={(v) => setFiltro('editorial', v)}
-							deshabilitado={cargando}
-						/>
-						<Desplegable
-							id='deseados-autor'
-							etiqueta='Autor'
-							valor={filtros.autor}
-							opciones={opciones.autores}
-							onChange={(v) => setFiltro('autor', v)}
-							deshabilitado={cargando}
-						/>
-
-						<div className='deseados-orden'>
-							<label htmlFor='deseados-orden'>Ordenar:</label>
-							<div className='select-wrap'>
-								<select id='deseados-orden' value={orden} onChange={(e) => setOrden(e.target.value)} disabled={cargando}>
-									{ORDENES.map((o) => (
-										<option key={o.valor} value={o.valor}>
-											{o.texto}
-										</option>
-									))}
-								</select>
-								<Icon name='chevronDown' size={16} className='select-arrow' />
-							</div>
+						<div className='deseados-filtros'>
+							<Desplegable
+								id='deseados-categoria'
+								etiqueta='Categoría'
+								valor={filtros.categoria}
+								opciones={opciones.categorias}
+								onChange={(v) => setFiltro('categoria', v)}
+								deshabilitado={cargando}
+							/>
+							<Desplegable
+								id='deseados-subcategoria'
+								etiqueta='Subcategoría'
+								valor={filtros.subcategoria}
+								opciones={opciones.subcategorias}
+								onChange={(v) => setFiltro('subcategoria', v)}
+								deshabilitado={cargando}
+							/>
+							<Desplegable
+								id='deseados-editorial'
+								etiqueta='Editorial'
+								valor={filtros.editorial}
+								opciones={opciones.editoriales}
+								onChange={(v) => setFiltro('editorial', v)}
+								deshabilitado={cargando}
+							/>
+							<Desplegable
+								id='deseados-autor'
+								etiqueta='Autor'
+								valor={filtros.autor}
+								opciones={opciones.autores}
+								onChange={(v) => setFiltro('autor', v)}
+								deshabilitado={cargando}
+							/>
+							<Desplegable
+								id='deseados-idioma'
+								etiqueta='Idioma'
+								valor={filtros.idioma}
+								opciones={opciones.idiomas}
+								onChange={(v) => setFiltro('idioma', v)}
+								deshabilitado={cargando}
+							/>
 						</div>
 					</div>
 

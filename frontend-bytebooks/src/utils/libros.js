@@ -25,12 +25,26 @@ export const normalizarLibro = (raw) => ({
 	imagenes: [raw.imagen_original, raw.imagen_referencia_2, raw.imagen_referencia_3].filter(Boolean),
 });
 
+
+
+
 export const sinTildes = (texto) =>
 	String(texto ?? '')
 		.normalize('NFD')
 		.replace(/[̀-ͯ]/g, '')
 		.toLowerCase()
 		.trim();
+
+const NOMBRES_IDIOMA = {
+	es: 'Español',
+	en: 'Inglés',
+	pt: 'Portugués',
+	de: 'Alemán',
+	fr: 'Francés',
+	it: 'Italiano',
+};
+
+export const idiomaDe = (libro) => libro.idioma_nombre ?? NOMBRES_IDIOMA[libro.idioma] ?? libro.idioma ?? '';
 
 const unicosOrdenados = (valores) =>
 	[...new Set(valores.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -45,6 +59,7 @@ export const obtenerOpciones = (libros, categoriaElegida) => ({
 	),
 	editoriales: unicosOrdenados(libros.map((l) => l.editorial)),
 	autores: unicosOrdenados(libros.flatMap((l) => l.autor.split(',').map((a) => a.trim()))),
+	idiomas: unicosOrdenados(libros.map(idiomaDe)),
 });
 
 export const FILTROS_INICIALES = {
@@ -52,6 +67,7 @@ export const FILTROS_INICIALES = {
 	subcategoria: '',
 	editorial: '',
 	autor: '',
+	idioma: '',
 	precioMin: '',
 	precioMax: '',
 };
@@ -78,9 +94,10 @@ export const filtrarLibros = (libros, busqueda, filtros) => {
 		if (filtros.subcategoria && l.subcategoria !== filtros.subcategoria) return false;
 		if (filtros.editorial && l.editorial !== filtros.editorial) return false;
 		if (filtros.autor && !l.autor.split(',').map((a) => a.trim()).includes(filtros.autor)) return false;
+		if (filtros.idioma && idiomaDe(l) !== filtros.idioma) return false;
 		if (l.precio < min || l.precio > max) return false;
 		if (!q) return true;
-		const texto = sinTildes([l.nombre, l.autor, l.editorial, l.categoria, l.subcategoria,l.anio,l.edicion && `${l.edicion}ª edición`, l.edicion && `${l.edicion}a edicion`].join(' '));
+		const texto = sinTildes([l.nombre, l.autor, l.editorial, l.categoria, l.subcategoria,idiomaDe(l),l.anio,l.edicion && `${l.edicion}ª edición`, l.edicion && `${l.edicion}a edicion`].filter(Boolean).join(' '));
 		return q.split(/\s+/).every((palabra) => texto.includes(palabra));
 	});
 };

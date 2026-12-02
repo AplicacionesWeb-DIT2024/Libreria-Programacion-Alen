@@ -32,13 +32,25 @@
 
 .deseados-barra {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
+	flex-direction: column;
 	gap: 10px;
 	padding: 14px;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
+}
+
+.deseados-barra-fila {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.deseados-filtros {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 10px;
 }
 
 .deseados-buscar {
@@ -73,7 +85,6 @@
 }
 
 .deseados-filtro {
-	flex: 0 1 150px;
 	min-width: 0;
 }
 
@@ -301,6 +312,10 @@
 		margin-left: 0;
 	}
 
+	.deseados-filtros {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
 	.deseado {
 		grid-template-columns: 72px 1fr 150px;
 		grid-template-areas:
@@ -336,9 +351,12 @@
 	}
 
 	.deseados-buscar,
-	.deseados-filtro,
 	.deseados-orden {
 		flex: 1 1 100%;
+	}
+
+	.deseados-filtros {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
 	.deseados-orden .select-wrap {

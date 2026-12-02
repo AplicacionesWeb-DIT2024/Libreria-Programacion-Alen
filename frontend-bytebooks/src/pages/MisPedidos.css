@@ -356,7 +356,7 @@
 
 .pedidos-filtros {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 12px;
 	padding: 14px;
 	margin-bottom: 14px;
@@ -411,9 +411,6 @@
 		grid-template-columns: 1fr 1fr;
 	}
 
-	.pedidos-filtro:last-child {
-		grid-column: 1 / -1;
-	}
 }
 
 .pedido-bloque {

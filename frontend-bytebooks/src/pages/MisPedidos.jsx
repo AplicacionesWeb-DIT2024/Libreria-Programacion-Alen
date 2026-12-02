@@ -22,7 +22,17 @@ const ORDENES = [
 	{ valor: 'antiguos', texto: 'Más antiguos' },
 ];
 
-const FILTROS_INICIALES = { periodo: '', categoria: '', orden: 'recientes' };
+const ESTADOS = [
+	{ valor: 'Pendiente', texto: 'Pendiente de pago' },
+	{ valor: 'Aceptada', texto: 'Aceptada' },
+	{ valor: 'En preparación', texto: 'En preparación' },
+	{ valor: 'En distribución', texto: 'En distribución' },
+	{ valor: 'Recibido en domicilio', texto: 'Recibido en domicilio' },
+	{ valor: 'Cancelada', texto: 'Cancelada' },
+	{ valor: 'Rechazada', texto: 'Rechazada' },
+];
+
+const FILTROS_INICIALES = { periodo: '', estado: '', categoria: '', orden: 'recientes' };
 
 const fechaDesde = (dias) => {
 	const d = new Date();
@@ -34,11 +44,11 @@ const categoriasDe = (pedido) => [...new Set(pedido.items.map((i) => i.categoria
 
 const momento = (pedido) => `${pedido.fecha ?? ''} ${pedido.hora ?? ''}`;
 
-const filtrarPedidos = (pedidos, { periodo, categoria, orden }) => {
+const filtrarPedidos = (pedidos, { periodo, estado, categoria, orden }) => {
 	const desde = periodo ? fechaDesde(periodo) : null;
 
 	const filtrados = pedidos.filter(
-		(p) => (!desde || (p.fecha ?? '') >= desde) && (!categoria || categoriasDe(p).includes(categoria)),
+		(p) => (!desde || (p.fecha ?? '') >= desde) && (!estado || p.estado === estado) && (!categoria || categoriasDe(p).includes(categoria)),
 	);
 
 	return filtrados.sort((a, b) => {
@@ -176,6 +186,11 @@ export const MisPedidos = ({ carrito }) => {
 		[pedidos],
 	);
 
+	const estados = useMemo(
+		() => ESTADOS.filter((e) => pedidos.some((p) => p.estado === e.valor)),
+		[pedidos],
+	);
+
 	const visibles = useMemo(() => filtrarPedidos(pedidos, filtros), [pedidos, filtros]);
 
 	useEffect(() => {
@@ -190,6 +205,7 @@ export const MisPedidos = ({ carrito }) => {
 
 	const chips = [
 		filtros.periodo && { clave: 'periodo', texto: PERIODOS.find((p) => p.valor === filtros.periodo)?.chip },
+		filtros.estado && { clave: 'estado', texto: ESTADOS.find((e) => e.valor === filtros.estado)?.texto },
 		filtros.categoria && { clave: 'categoria', texto: filtros.categoria },
 	].filter(Boolean);
 	const hayFiltros = chips.length > 0;
@@ -281,6 +297,14 @@ export const MisPedidos = ({ carrito }) => {
 								</option>
 							))}
 						</Filtro>
+						<Filtro id='pedidos-estado' etiqueta='Estado' valor={filtros.estado} onChange={(v) => setFiltro('estado', v)}>
+							<option value=''>Todos los estados</option>
+							{estados.map((e) => (
+								<option key={e.valor} value={e.valor}>
+									{e.texto}
+								</option>
+							))}
+						</Filtro>
 						<Filtro id='pedidos-categoria' etiqueta='Categoría' valor={filtros.categoria} onChange={(v) => setFiltro('categoria', v)}>
 							<option value=''>Todas las categorías</option>
 							{categorias.map((c) => (
@@ -321,7 +345,7 @@ export const MisPedidos = ({ carrito }) => {
 						<div className='state'>
 							<Icon name='filter' size={48} strokeWidth={1.2} />
 							<h3>No hay pedidos con estos filtros</h3>
-							<p>Pruebe con otro período u otra categoría.</p>
+							<p>Pruebe con otro período, estado o categoría.</p>
 							<button type='button' className='btn btn-ghost' onClick={limpiar}>
 								Limpiar filtros
 							</button>
