@@ -31,8 +31,8 @@ const TarjetaMini = ({ libro, estado }) => {
 };
 
 
-export const CarruselLibros = ({ titulo, libros, pasos = 1, directo = false }) => {
-	const estado = { pasos: pasos + 1, directo };
+export const CarruselLibros = ({ titulo, libros, pasos = 1, directo = false, origen}) => {
+	const estado = { pasos: pasos + 1, directo, origen };
 	const pista = useRef(null);
 	const idTitulo = useId();
 	const [puntas, setPuntas] = useState({ inicio: true, fin: true });
