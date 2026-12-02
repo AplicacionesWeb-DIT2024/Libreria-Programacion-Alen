@@ -131,3 +131,7 @@ export const verificarCodigoApi = (codigo, token) =>
 export const olvidePasswordApi = (email) => request('/password/olvidar', { method: 'POST', body: { email } });
 
 export const restablecerPasswordApi = (datos) => request('/password/restablecer', { method: 'POST', body: datos });
+
+export const getProvinciasApi = () => request('/provincias');
+
+export const getLocalidadesApi = (provinciaId) => request(`/provincias/${provinciaId}/localidades`);
