@@ -20,7 +20,7 @@ class LibroDisponible extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['database', WebPushChannel::class];
+        return ['database', WebPushChannel::class, 'mail'];
     }
 
     public function viaConnections(): array
