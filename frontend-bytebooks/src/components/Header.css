@@ -41,7 +41,7 @@
 }
 
 .brand-name span {
-	color: var(--brand);
+	color: var(--brand-600);
 }
 
 .header-actions {
@@ -98,7 +98,7 @@
 	width: 34px;
 	height: 34px;
 	border-radius: 50%;
-	background: var(--brand);
+	background: #127c76;
 	color: #fff;
 	display: grid;
 	place-items: center;
