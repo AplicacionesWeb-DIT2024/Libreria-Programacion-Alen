@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ariaCampo } from '../components/Campo';
+import { AYUDAS, ajustarFecha, filtrarCampo } from '../utils/validaciones';
 
 const soloConError = (errores) => Object.fromEntries(Object.entries(errores).filter(([, error]) => error));
 
@@ -8,10 +9,14 @@ export const useFormulario = (inicial, validar) => {
 	const [base, setBase] = useState(inicial);
 	const [datos, setDatos] = useState(inicial);
 	const [errores, setErrores] = useState({});
+	const [avisos, setAvisos] = useState({});
 	const [tocados, setTocados] = useState({});
 
 	const cambiar = (e) => {
-		const { name, value } = e.target;
+		const { name } = e.target;
+		const { valor: value, aviso } = filtrarCampo(name, e.target.value);
+		setAvisos((a) => ({ ...a, [name]: aviso }));
+
 		const nuevos = { ...datos, [name]: value };
 		setDatos(nuevos);
 		setErrores((er) => {
@@ -26,8 +31,19 @@ export const useFormulario = (inicial, validar) => {
 
 	const salir = (e) => {
 		const { name } = e.target;
+		let nuevos = datos;
+
+		if (name === 'fecha_nacimiento') {
+			const { valor, aviso } = ajustarFecha(datos.fecha_nacimiento);
+			if (aviso) {
+				nuevos = { ...datos, fecha_nacimiento: valor };
+				setDatos(nuevos);
+			}
+			setAvisos((a) => ({ ...a, fecha_nacimiento: aviso }));
+		}
+
 		setTocados((t) => ({ ...t, [name]: true }));
-		setErrores((er) => ({ ...er, [name]: validar(name, datos) }));
+		setErrores((er) => ({ ...er, [name]: validar(name, nuevos) }));
 	};
 
 	const validarTodo = () => {
@@ -48,17 +64,35 @@ export const useFormulario = (inicial, validar) => {
 		setBase(nuevos);
 		setDatos(nuevos);
 		setErrores({});
+		setAvisos({});
 		setTocados({});
 	};
 
 	const modificado = Object.keys(base).some((c) => (datos[c] ?? '') !== (base[c] ?? ''));
 
-	const props = (campo, ayuda) => ({
-		...ariaCampo(campo, errores[campo], ayuda),
-		value: datos[campo] ?? '',
+	const errorDe = (nombre) => errores[nombre] || avisos[nombre];
+
+	const campo = (nombre, ayuda = AYUDAS[nombre]) => ({ id: nombre, error: errorDe(nombre), ayuda });
+
+	const props = (nombre, ayuda = AYUDAS[nombre]) => ({
+		...ariaCampo(nombre, errorDe(nombre), ayuda),
+		value: datos[nombre] ?? '',
 		onChange: cambiar,
 		onBlur: salir,
 	});
 
-	return { datos, errores, setErrores, cambiar, salir, props, validarTodo, erroresDelServidor, reiniciar, modificado };
+	return {
+		datos,
+		errores,
+		setErrores,
+		errorDe,
+		cambiar,
+		salir,
+		campo,
+		props,
+		validarTodo,
+		erroresDelServidor,
+		reiniciar,
+		modificado,
+	};
 };

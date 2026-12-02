@@ -302,3 +302,16 @@
 .campo-foto {
 	margin-bottom: 16px;
 }
+
+
+.auth-olvide {
+	display: inline-block;
+	margin: -6px 0 16px;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--brand-700);
+}
+
+.auth-olvide:hover {
+	color: var(--brand-600);
+}

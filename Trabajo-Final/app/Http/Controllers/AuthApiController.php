@@ -228,7 +228,7 @@ class AuthApiController extends Controller
 
         try {
             DB::transaction(function () use ($user, $request) {
-                $user->password = Hash::make($request->validated('password'));
+                $user->password = ($request->validated('password'));
                 $user->usuario_modificacion = $user->id;
                 $user->save();
 

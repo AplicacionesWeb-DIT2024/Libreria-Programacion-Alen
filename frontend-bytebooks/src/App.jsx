@@ -15,6 +15,7 @@ import { LibroDetalle } from './pages/LibroDetalle';
 import { Notificaciones } from './pages/Notificaciones';
 import { VerificarEmail } from './pages/VerificarEmail';
 import { Contacto } from './pages/Contacto';
+import { OlvidePassword } from './pages/OlvidePassword';
 
 
 const SoloInvitados = ({ children }) => {
@@ -108,11 +109,20 @@ function App() {
 						</SoloInvitados>
 					}
 				/>
+				
 				<Route
 					path='/registro'
 					element={
 						<SoloInvitados>
 							<Registro />
+						</SoloInvitados>
+					}
+				/>
+				<Route
+					path='/olvide-contrasena'
+					element={
+						<SoloInvitados>
+							<OlvidePassword />
 						</SoloInvitados>
 					}
 				/>

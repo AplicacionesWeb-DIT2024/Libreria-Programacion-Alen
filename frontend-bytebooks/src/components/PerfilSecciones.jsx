@@ -11,6 +11,7 @@ import { SelectorPais } from './SelectorPais';
 import { PAIS_POR_DEFECTO, buscarPais, limpiarTelefono } from '../utils/Paises';
 import { fotoAvatar, inicialesDe } from '../utils/avatar';
 import {
+	FECHA_MINIMA,
 	PROVINCIAS,
 	aFormData,
 	fechaMaximaNacimiento,
@@ -21,9 +22,7 @@ import {
 } from '../utils/validaciones';
 import { useConexion } from '../hooks/useConexion';
 
-
 export const formularioPersonales = (user) => {
-	const enLinea = useConexion();
 	const c = user.cliente ?? {};
 	const pais = c.pais_telefono || PAIS_POR_DEFECTO;
 	return {
@@ -134,7 +133,7 @@ export const SeccionPersonales = ({ perfil, onGuardado, onCambios }) => {
 	const fotoGuardada = perfil.cliente?.foto_perfil ?? null;
 	const modificado = form.modificado || archivo !== null || eliminarFoto;
 	const { formRef, guardando, errorGeneral, setErrorGeneral, guardar } = useSeccion({ form, modificado, onCambios });
-	const { datos, errores, props } = form;
+	const { datos, errores, props, campo } = form;
 
 	const elegirFoto = (nuevo) => {
 		const error = validarFoto(nuevo);
@@ -209,22 +208,22 @@ export const SeccionPersonales = ({ perfil, onGuardado, onCambios }) => {
 			</Campo>
 
 			<div className='form-grid'>
-				<Campo id='nombre' label='Nombre' error={errores.nombre}>
-					<input {...props('nombre')} type='text' autoComplete='given-name' />
+				<Campo {...campo('nombre')} label='Nombre'>
+					<input {...props('nombre')} type='text' autoComplete='given-name' maxLength={255} />
 				</Campo>
-				<Campo id='apellido' label='Apellido' error={errores.apellido}>
-					<input {...props('apellido')} type='text' autoComplete='family-name' />
+				<Campo {...campo('apellido')} label='Apellido'>
+					<input {...props('apellido')} type='text' autoComplete='family-name' maxLength={255} />
 				</Campo>
-				<Campo id='fecha_nacimiento' label='Fecha de nacimiento' error={errores.fecha_nacimiento} ayuda='Debe ser mayor de 18 años.'>
+				<Campo {...campo('fecha_nacimiento')} label='Fecha de nacimiento'>
 					<input
-						{...props('fecha_nacimiento', 'Debe ser mayor de 18 años.')}
+						{...props('fecha_nacimiento')}
 						type='date'
-						min='1900-01-01'
+						min={FECHA_MINIMA}
 						max={fechaMaximaNacimiento()}
 						autoComplete='bday'
 					/>
 				</Campo>
-				<Campo id='telefono' label='Teléfono' opcional error={errores.telefono || errores.pais_telefono} ayuda={ayudaTelefono}>
+				<Campo id='telefono' label='Teléfono' opcional error={form.errorDe('telefono') || errores.pais_telefono} ayuda={ayudaTelefono}>
 					<div className='telefono-grupo'>
 						<SelectorPais
 							name='pais_telefono'
@@ -236,8 +235,9 @@ export const SeccionPersonales = ({ perfil, onGuardado, onCambios }) => {
 						<input
 							{...props('telefono', ayudaTelefono)}
 							type='tel'
-							inputMode='tel'
+							inputMode='numeric'
 							autoComplete='tel-national'
+							maxLength={14}
 							placeholder='Ej: 2804252123'
 						/>
 					</div>
@@ -258,7 +258,7 @@ export const SeccionCuenta = ({ perfil, onGuardado, onCambios }) => {
 		modificado: form.modificado,
 		onCambios,
 	});
-	const { datos, errores, props } = form;
+	const { datos, errores, props, campo } = form;
 
 	const enviar = (e) => {
 		e.preventDefault();
@@ -287,16 +287,16 @@ export const SeccionCuenta = ({ perfil, onGuardado, onCambios }) => {
 		<form ref={formRef} onSubmit={enviar} noValidate>
 			<ErrorGeneral mensaje={errorGeneral} />
 			<div className='form-grid'>
-				<Campo id='username' label='Nombre de usuario' error={errores.username} ayuda='Entre 4 y 50 caracteres: letras, números, . _ -'>
+				<Campo {...campo('username')} label='Nombre de usuario'>
 					<input
-						{...props('username', 'Entre 4 y 50 caracteres: letras, números, . _ -')}
+						{...props('username')}
 						type='text'
 						autoComplete='username'
 						autoCapitalize='none'
 						spellCheck='false'
 					/>
 				</Campo>
-				<Campo id='email' label='Email' error={errores.email}>
+				<Campo {...campo('email')} label='Email'>
 					<input {...props('email')} type='email' autoComplete='email' autoCapitalize='none' spellCheck='false' />
 				</Campo>
 			</div>
@@ -313,7 +313,7 @@ export const SeccionDomicilio = ({ perfil, onGuardado, onCambios }) => {
 		modificado: form.modificado,
 		onCambios,
 	});
-	const { datos, errores, props } = form;
+	const { datos, errores, props, campo } = form;
 
 	const enviar = (e) => {
 		e.preventDefault();
@@ -337,13 +337,13 @@ export const SeccionDomicilio = ({ perfil, onGuardado, onCambios }) => {
 		<form ref={formRef} onSubmit={enviar} noValidate>
 			<ErrorGeneral mensaje={errorGeneral} />
 			<div className='form-grid form-grid-address'>
-				<Campo id='domicilio_calle' label='Calle' error={errores.domicilio_calle} className='span-calle'>
+				<Campo {...campo('domicilio_calle')} label='Calle' className='span-calle'>
 					<input {...props('domicilio_calle')} type='text' autoComplete='address-line1' />
 				</Campo>
-				<Campo id='domicilio_numero' label='Número' error={errores.domicilio_numero}>
-					<input {...props('domicilio_numero')} type='text' placeholder='1234 o S/N' />
+				<Campo {...campo('domicilio_numero')} label='Número'>
+					<input {...props('domicilio_numero')} type='text' maxLength={6} placeholder='1234 o S/N' />
 				</Campo>
-				<Campo id='domicilio_localidad' label='Localidad' error={errores.domicilio_localidad} className='span-2'>
+				<Campo {...campo('domicilio_localidad')} label='Localidad' className='span-2'>
 					<input {...props('domicilio_localidad')} type='text' autoComplete='address-level2' />
 				</Campo>
 				<Campo id='domicilio_provincia' label='Provincia' error={errores.domicilio_provincia} className='span-2'>
@@ -359,7 +359,7 @@ export const SeccionDomicilio = ({ perfil, onGuardado, onCambios }) => {
 						<Icon name='chevronDown' size={16} className='select-arrow' />
 					</div>
 				</Campo>
-				<Campo id='domicilio_codigo_postal' label='Código postal' error={errores.domicilio_codigo_postal}>
+				<Campo {...campo('domicilio_codigo_postal')} label='Código postal'>
 					<input
 						{...props('domicilio_codigo_postal')}
 						type='text'
@@ -388,12 +388,12 @@ const validarPassword = (campo, datos) => {
 export const SeccionPassword = ({ onCambios }) => {
 	const form = useFormulario(PASSWORD_VACIO, validarPassword);
 	const { formRef, guardando, errorGeneral, guardar } = useSeccion({ form, modificado: form.modificado, onCambios });
-	const { datos, errores, props } = form;
+	const { datos, errores, props, campo } = form;
 
 	const enviar = (e) => {
 		e.preventDefault();
 		guardar({
-			mensajeOk: 'Su contraseña se cambió. Se cerró la sesión en sus otros dispositivos.',
+			mensajeOk: 'Su contraseña ha sidó modificada. Se cerró la sesión en sus otros dispositivos.',
 			enviar: async (token) => {
 				await cambiarPasswordApi(datos, token);
 				form.reiniciar(PASSWORD_VACIO);
@@ -405,7 +405,7 @@ export const SeccionPassword = ({ onCambios }) => {
 		<form ref={formRef} onSubmit={enviar} noValidate>
 			<ErrorGeneral mensaje={errorGeneral} />
 			<div className='form-grid'>
-				<Campo id='password_actual' label='Contraseña actual' error={errores.password_actual} className='span-todo'>
+				<Campo {...campo('password_actual')} label='Contraseña actual' className='span-todo'>
 					<InputPassword {...props('password_actual')} autoComplete='current-password' maxLength={72} />
 				</Campo>
 				<Campo id='password' label='Nueva contraseña' error={errores.password}>

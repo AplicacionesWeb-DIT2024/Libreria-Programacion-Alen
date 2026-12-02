@@ -15,7 +15,6 @@ Artisan::command('notificaciones:limpiar', function () {
     $this->info("Notificaciones borradas: {$borradas}");
 })->purpose('Borra las notificaciones leídas de más de 90 días');
 
-
 Schedule::command('notificaciones:limpiar')->daily();
 
 Artisan::command('inspire', function () {
