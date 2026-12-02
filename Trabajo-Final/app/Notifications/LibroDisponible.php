@@ -12,6 +12,7 @@ use NotificationChannels\WebPush\WebPushMessage;
 
 class LibroDisponible extends Notification implements ShouldQueue
 {
+     use Queueable; 
      public function __construct(
         public Libro $libro,
         public string $motivo = 'stock',  
