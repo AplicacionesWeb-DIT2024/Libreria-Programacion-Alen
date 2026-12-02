@@ -8,10 +8,10 @@ export const TIENDA = {
 	},
 	email: 'contacto@bytebooks.com.ar',
 	telefono: {
-		visible: '+54 9 280 400-0000',
-		enlace: '+5492804000000', 
+		visible: '+54 9 280 427-3234',
+		enlace: '+5492804273234', 
 	},
-	whatsapp: '5492804000000', 
+	whatsapp: '5492804273234', 
 	horarios: [
 		['Lunes a viernes', '9 a 13 h y 16 a 20 h'],
 		['Sábados', '10 a 13 h'],
