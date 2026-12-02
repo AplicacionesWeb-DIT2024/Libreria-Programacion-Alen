@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const PASSWORD_MAX = 72;
     const requisitosPassword = v => [
         { ok: v.length >= 8, texto: 'Al menos 8 caracteres' },
-        { ok: /\p{Ll}/u.test(v) && /\p{Lu}/u.test(v), texto: 'Mayúsculas y minúsculas' },
+        { ok: /\p{Ll}/u.test(v) && /\p{Lu}/u.test(v), texto: 'La contraseña debe incluir mayúsculas y minúsculas' },
         { ok: /\d/.test(v), texto: 'Al menos un número' },
     ];
 

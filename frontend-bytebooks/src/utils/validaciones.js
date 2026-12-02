@@ -90,7 +90,7 @@ export const ajustarFecha = (valor) => {
 
 export const requisitosPassword = (password = '') => [
 	{ ok: password.length >= 8, texto: 'Al menos 8 caracteres' },
-	{ ok: /[a-z]/.test(password) && /[A-Z]/.test(password), texto: 'Mayúsculas y minúsculas' },
+	{ ok: /[a-z]/.test(password) && /[A-Z]/.test(password), texto: 'La contraseña debe incluir mayúsculas y minúsculas' },
 	{ ok: /\d/.test(password), texto: 'Al menos un número' },
 ];
 
