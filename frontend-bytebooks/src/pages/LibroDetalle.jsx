@@ -194,6 +194,8 @@ export const LibroDetalle = ({ carrito }) => {
 		['Editorial', libro.editorial],
 		['Edición', libro.edicion && `${libro.edicion}ª edición`],
 		['Año', libro.anio],
+		['Idioma', libro.idioma_nombre ?? libro.idioma],
+		['Categoría', [libro.categoria, libro.subcategoria].filter(Boolean).join(' › ')],
 	].filter(([, valor]) => valor);
 
 	const ficha = [
