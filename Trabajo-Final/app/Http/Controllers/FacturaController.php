@@ -167,7 +167,7 @@ class FacturaController extends Controller
             'detalles' => ['required', 'array', 'min:1'],
             'detalles.*.libro' => ['required', 'integer', 'exists:libros,id'],
             'detalles.*.cantidad' => ['required', 'integer', 'min:1'],
-            'domicilio_calle' => ['required', 'string', 'max:255', 'regex:/^[\p{L}\d][\p{L}\d\s.-]*$/u'],
+            'domicilio_calle' => ['required', 'string', 'max:255', 'regex:/^[\p{L}\d][\p{L}\d\s.\'’-]*$/u'],
             'domicilio_numero' => ['required', 'string', 'max:6', 'regex:/^(\d{1,6}|S\/N)$/'],
             'domicilio_provincia' => ['required', 'string', 'exists:provincias,nombre'],
             'domicilio_localidad' => [
@@ -183,7 +183,7 @@ class FacturaController extends Controller
             ],
             'domicilio_codigo_postal' => ['required', 'digits:4'],
         ], [
-            'domicilio_calle.regex' => 'La calle solo puede tener letras, números, espacios, puntos y guiones.',
+            'domicilio_calle.regex' => 'La calle solo puede tener letras, números, espacios, puntos, guiones y apóstrofes.',
             'domicilio_numero.regex' => 'Use solo números (hasta 6), o S/N si no tiene número.',
             'domicilio_provincia.exists' => 'Elija una provincia de la lista.',
             'domicilio_codigo_postal.digits' => 'El código postal debe tener 4 números.',
