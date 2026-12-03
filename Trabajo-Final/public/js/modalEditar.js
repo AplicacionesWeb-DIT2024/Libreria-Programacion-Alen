@@ -1,19 +1,13 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-     $('#edit_pais').select2({
-        dropdownParent: $('#modalEditarEditorial')
-    });
-
-    $('#edit_pais_autor').select2({
-        dropdownParent: $('#modalEditarAutor')
-    });
-
-    $('#modalEditarSubcategoria select.select2').select2({
-        dropdownParent: $('#modalEditarSubcategoria')
-    });
-
-     $('#modalEditarLibro select.select2').select2({
-        dropdownParent: $('#modalEditarLibro')
+    $('#edit_pais, #edit_pais_autor, #modalEditarSubcategoria select.select2, #modalEditarLibro select.select2').each(function () {
+        const $select = $(this);
+        $select.select2({
+            placeholder: $select.data('placeholder') || 'Seleccione una opción',
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $select.parent(),
+        });
     });
 
     const modalesEditar = [
