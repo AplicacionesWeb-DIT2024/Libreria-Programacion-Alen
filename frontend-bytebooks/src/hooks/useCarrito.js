@@ -173,10 +173,7 @@ export const useCarrito = () => {
 		if (!pedido || estado.clave !== clave) return;
 
 		const vencer = () => {
-			const antes = itemsRef.current;
-			itemsRef.current = [];
 			setEstado((e) => ({ ...e, items: [], pedido: null, vencio: true }));
-			sincronizar(antes, []);
 		};
 
 		const restante = new Date(pedido.venceEn).getTime() - Date.now();
