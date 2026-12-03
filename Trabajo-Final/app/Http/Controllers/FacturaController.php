@@ -189,6 +189,11 @@ class FacturaController extends Controller
             'domicilio_codigo_postal.digits' => 'El código postal debe tener 4 números.',
         ]);
 
+        Factura::where('cliente', $cliente->id)
+            ->where('estado', EstadoFactura::Pendiente)
+            ->get()
+            ->each(fn (Factura $anterior) => $anterior->cerrarComo(EstadoFactura::Cancelada));
+
         try {
             [$factura, $preferencia] = DB::transaction(function () use ($request, $cliente) {
                 $factura = Factura::create([

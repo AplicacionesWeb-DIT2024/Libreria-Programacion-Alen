@@ -315,7 +315,7 @@ export const CartDropdown = ({ carrito, onCerrar }) => {
 					)}
 				</p>
 
-				<p className='modal-nota'>Será redirigido a Mercado Pago. Se le reservarán los libros durante 20 minutos.</p>
+				<p className='modal-nota'>Será redirigido a Mercado Pago. Los libros quedan reservados por un tiempo limitado para completar el pago.</p>
 			</ModalConfirmacion>
 		</div>
 	);

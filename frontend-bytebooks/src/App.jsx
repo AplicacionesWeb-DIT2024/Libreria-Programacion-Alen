@@ -69,7 +69,7 @@ const AvisoPago = ({ carrito }) => {
 
 	useEffect(() => {
 		if (!pedidoVencido) return;
-		mostrarToast('El tiempo para pagar venció y el pedido fue cancelado.', { tipo: 'error', duracion: 6000 });
+		mostrarToast('Venció el tiempo para pagar su pedido. Los libros siguen en su carrito: puede volver a comprarlos cuando quiera.', { tipo: 'error', duracion: 6000 });
 		ocultarAvisoVencido();
 	}, [pedidoVencido]);
 
