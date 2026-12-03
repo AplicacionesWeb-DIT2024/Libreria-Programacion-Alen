@@ -78,8 +78,7 @@ const AvisoPago = ({ carrito }) => {
 	return (
 		<div className='aviso-pago aviso-pago-error' role='status'>
 			<span>
-				Tiene un pago pendiente. Quedan <strong>{tiempoRestante}</strong> para completarlo; después el pedido se
-				cancela y se vacía el carrito.
+				Tiene un pago pendiente. Quedan <strong>{tiempoRestante}</strong> para completarlo, luego de ese tiempo el pedido se cancela.
 			</span>
 			<div className='aviso-pago-acciones'>
 				<button type='button' className='btn btn-primary' onClick={() => (window.location.href = pedido.initPoint)}>
