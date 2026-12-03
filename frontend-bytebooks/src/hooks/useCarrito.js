@@ -173,7 +173,7 @@ export const useCarrito = () => {
 		if (!pedido || estado.clave !== clave) return;
 
 		const vencer = () => {
-			setEstado((e) => ({ ...e, items: [], pedido: null, vencio: true }));
+			setEstado((e) => ({ ...e, pedido: null, vencio: true }));
 		};
 
 		const restante = new Date(pedido.venceEn).getTime() - Date.now();
