@@ -1,15 +1,13 @@
 $(document).ready(function () {
     $('.select2').each(function () {
-        const $modal = $(this).closest('.modal');
+        const $select = $(this);
+        const enModal = $select.closest('.modal').length > 0;
 
-        $(this).select2({
-            placeholder: $(this).data('placeholder') || 'Seleccione una opción',
+        $select.select2({
+            placeholder: $select.data('placeholder') || 'Seleccione una opción',
             allowClear: true,
             width: '100%',
-            dropdownParent: $modal.length
-                ? $modal.find('.modal-content')
-                : $('body')
+            dropdownParent: enModal ? $select.parent() : $('body'),
         });
     });
 });
-
