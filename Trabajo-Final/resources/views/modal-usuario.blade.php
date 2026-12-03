@@ -39,9 +39,9 @@
                   <div class="mb-2"><b>Teléfono:</b> {{ $telefono ?? '—' }}</div>
                   <div class="mb-2"><b>Fecha de nacimiento:</b> {{$fecha_nacimiento}} </div>
                 @endif
-                <div class="mb-2"> <b> Fecha de creacion: </b> {{$creado}} </div>
+                <div class="mb-2"> <b> Fecha de creación: </b> {{$creado}} </div>
                 <div class="mb-2"> <b> Fecha de ultima actualización: </b> {{$actualizado}} </div>
-                <div class="mb-2"> <b> Usuario de creacion: </b> {{$usuario_creacion}} </div>
+                <div class="mb-2"> <b> Usuario de creación: </b> {{$usuario_creacion}} </div>
                 <div class="mb-2"> <b> Usuario de modificación: </b> {{$usuario_actualizacion}} </div>
         </div>
         <div class="modal-footer">
