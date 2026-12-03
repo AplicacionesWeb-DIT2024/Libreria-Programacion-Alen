@@ -97,6 +97,7 @@
                     'esCliente' => $usuario->isCliente(),
                     'domicilio' => $usuario->cliente?->domicilio_completo ?? '—',
                     'telefono' => $usuario->cliente?->telefono ?? '—',
+                    'foto' => $usuario->cliente?->foto_perfil,
                     'fecha_nacimiento' => $usuario->cliente?->fecha_nacimiento?->format('d/m/Y') ?? '—',
                     'creado' => $usuario->created_at->format('d/m/Y H:i:s'),
                     'actualizado' => $usuario->updated_at->format('d/m/Y H:i:s'),

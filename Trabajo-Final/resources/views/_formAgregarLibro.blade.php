@@ -4,6 +4,14 @@
         <h5 class="mb-3">
             <i class="fas fa-book"></i> Información General
         </h5>
+
+        <div class="alert alert-info d-flex align-items-start gap-2 py-2" role="note">
+            <i class="fas fa-info-circle mt-1"></i>
+            <div>
+                Para crear un libro, su autor ya tiene que estar cargado. Si todavía no existe, puede agregarlo desde el
+                <a href="{{ route('autores.index') }}" class="alert-link">listado de autores</a>.
+            </div>
+        </div>
         <hr class="mb-3">
         <div class="row">
             <div class="col-12 col-lg-6">
@@ -14,6 +22,45 @@
                     <small id="nombre-help" class="form-text text-muted" aria-live="polite"> Debe empezar con letras, números, signos de exclamación o interrogación.</small>
                     @include('_campoError', ['campo' => 'nombre'])
                 </div>
+
+                <hr class="mb-2">
+                <div class="form-group mt-3 mb-3">
+                    <label for="autor">Autor principal</label>
+                    <select class="form-control select2" id="autor" name="autor" required data-placeholder="Seleccione un autor">
+                        <option value=""></option>
+                        @foreach ($autores as $autor)
+                            <option value="{{ $autor->id }}" @selected(old('autor') == $autor->id)>{{ $autor->apellido }}, {{ $autor->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @include('_campoError', ['campo' => 'autor'])
+                </div>
+
+                <div class="form-group mt-3 mb-3">
+                    <label for="autor2">Autor secundario (opcional)</label>
+                    <select class="form-control select2" id="autor2" name="autor2">
+                        <option value="">Ninguno</option>
+                        @foreach ($autores as $autor)
+                            <option value="{{ $autor->id }}" @selected(old('autor2') == $autor->id)>{{ $autor->apellido }}, {{ $autor->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @include('_campoError', ['campo' => 'autor2'])
+                </div>
+
+                <div class="form-group mt-3 mb-3">
+                    <label for="autor3">Autor secundario (opcional)</label>
+                    <select class="form-control select2" id="autor3" name="autor3">
+                        <option value="">Ninguno</option>
+                        @foreach ($autores as $autor)
+                            <option value="{{ $autor->id }}" @selected(old('autor3') == $autor->id)>{{ $autor->apellido }}, {{ $autor->nombre }}</option>
+                        @endforeach
+                    </select>
+                    @include('_campoError', ['campo' => 'autor3'])
+                </div>
+
+                <h5 class="mb-3 mt-3">
+                    <i class="fas fa-tags"></i> Clasificación
+                </h5>
+                <hr class="mb-2">
 
                 <div class="form-group mt-3 mb-3">
                     <label for="idioma"><i class="fas fa-language"></i> Idioma</label>
@@ -67,44 +114,6 @@
                     </div>
                     @include('_campoError', ['campo' => 'descripcion'])
                 </div>
-
-                <h5 class="mb-3 mt-3">
-                    <i class="fas fa-user-edit"></i> Autores
-                </h5>
-                <hr class="mb-2">
-                <div class="form-group mt-3 mb-3">
-                    <label for="autor">Autor principal</label>
-                    <select class="form-control select2" id="autor" name="autor" required data-placeholder="Seleccione un autor">
-                        <option value=""></option>
-                        @foreach ($autores as $autor)
-                            <option value="{{ $autor->id }}" @selected(old('autor') == $autor->id)>{{ $autor->apellido }}, {{ $autor->nombre }}</option>
-                        @endforeach
-                    </select>
-                    @include('_campoError', ['campo' => 'autor'])
-                </div>
-
-                <div class="form-group mt-3 mb-3">
-                    <label for="autor2">Autor secundario (opcional)</label>
-                    <select class="form-control select2" id="autor2" name="autor2">
-                        <option value="">Ninguno</option>
-                        @foreach ($autores as $autor)
-                            <option value="{{ $autor->id }}" @selected(old('autor2') == $autor->id)>{{ $autor->apellido }}, {{ $autor->nombre }}</option>
-                        @endforeach
-                    </select>
-                    @include('_campoError', ['campo' => 'autor2'])
-                </div>
-
-                <div class="form-group mt-3 mb-3">
-                    <label for="autor3">Autor secundario (opcional)</label>
-                    <select class="form-control select2" id="autor3" name="autor3">
-                        <option value="">Ninguno</option>
-                        @foreach ($autores as $autor)
-                            <option value="{{ $autor->id }}" @selected(old('autor3') == $autor->id)>{{ $autor->apellido }}, {{ $autor->nombre }}</option>
-                        @endforeach
-                    </select>
-                    @include('_campoError', ['campo' => 'autor3'])
-                </div>
-
 
                 <h5 class="mb-3 mt-3">
                     <i class="fas fa-globe-americas"></i> Ubicación
