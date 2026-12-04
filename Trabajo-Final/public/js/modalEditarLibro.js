@@ -7,6 +7,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const idInput = document.getElementById('editar_libro_id');
     const nombre = form.querySelector('#editar_nombre');
 
+    const precio = form.querySelector('#editar_precio');
+    const vistaPrecio = form.querySelector('#editar_precio-vista');
+    const formatoPeso = new Intl.NumberFormat('es-AR', {
+        style: 'currency', currency: 'ARS', minimumFractionDigits: 2, maximumFractionDigits: 2,
+    });
+
+    function actualizarVistaPrecio() {
+        if (!precio || !vistaPrecio) return;
+        const n = precio.valueAsNumber;
+        vistaPrecio.textContent = Number.isFinite(n) ? `Equivale a: ${formatoPeso.format(n)}` : '';
+    }
+
+    precio?.addEventListener('input', actualizarVistaPrecio);
+
     const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
     const EXTENSIONES = /\.(jpe?g|png|webp)$/i;
     const MAX_MB = 5;
@@ -194,13 +208,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 $('#editar_categoria').val(origen.dataset.categoria).trigger('change');   
                 $('#editar_subcategoria').val(origen.dataset.subcategoria).trigger('change');
                 actualizarBoton();
+                actualizarVistaPrecio();
             }, 0);
         }
         setTimeout(actualizarBoton, 0);
     });
 
     actualizarBoton();
-
+    actualizarVistaPrecio();
     if (window.REABRIR_MODAL_EDITAR_LIBRO) {
         const $cat = $(form).find('select[name="categoria"]');
         if ($cat.val()) {
