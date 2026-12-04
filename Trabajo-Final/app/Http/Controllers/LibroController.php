@@ -146,7 +146,7 @@ class LibroController extends Controller
 
         $request->validateWithBag('agregarLibro', [
             'nombre'           => [
-                'required', 'string', 'max:255', "regex:/^[\p{L}\p{N}¡¿][\p{L}\p{N}\s'’.,:;!?¡¿-]*$/u",
+                'required', 'string', 'max:255', "regex:/^[\p{L}\p{N}¡¿.][\p{L}\p{N}\s'’.,:;!?¡¿+#\/&()-]*$/u",
                 function ($attribute, $value, $fail) use ($request) {
                     $existe = Libro::whereRaw('LOWER(nombre) = ?', [mb_strtolower(trim($value))])
                         ->where('idioma', $request->idioma)
@@ -189,6 +189,8 @@ class LibroController extends Controller
             'integer'   => 'Debe ser un número entero.',
             'numeric'   => 'Debe ser un número.',
             'min'       => 'El valor mínimo permitido es :min.',
+            'nombre.max'   => 'El nombre no puede superar los 255 caracteres.',
+            'nombre.regex' => "El nombre solo puede tener letras, números, espacios y los signos ' . , : ; ! ? ¡ ¿ - + # / & ( ), y debe empezar con una letra, un número, ¡, ¿ o un punto.",
             'anio_publicacion.max' => 'El año no puede ser mayor al actual.',
             'autor.different'  => 'Los autores no pueden repetirse.',
             'autor2.different' => 'Los autores no pueden repetirse.',
@@ -282,7 +284,7 @@ class LibroController extends Controller
 
         $request->validateWithBag('editarLibro', [
             'nombre'           => [
-                'required', 'string', 'max:255', "regex:/^[\p{L}\p{N}¡¿][\p{L}\p{N}\s'’.,:;!?¡¿-]*$/u",
+                'required', 'string', 'max:255', "regex:/^[\p{L}\p{N}¡¿.][\p{L}\p{N}\s'’.,:;!?¡¿+#\/&()-]*$/u",
                 function ($attribute, $value, $fail) use ($request, $libro) {
                     $existe = Libro::whereRaw('LOWER(nombre) = ?', [mb_strtolower(trim($value))])
                         ->where('idioma', $request->idioma)
@@ -310,6 +312,8 @@ class LibroController extends Controller
             'autor2'           => ['nullable', 'exists:autores,id', 'different:autor'],
             'autor3'           => ['nullable', 'exists:autores,id', 'different:autor', 'different:autor2'],
             'edicion'          => ['required', 'integer', 'min:1'],
+            'nombre.max'   => 'El nombre no puede superar los 255 caracteres.',
+            'nombre.regex' => "El nombre solo puede tener letras, números, espacios y los signos ' . , : ; ! ? ¡ ¿ - + # / & ( ), y debe empezar con una letra, un número, ¡, ¿ o un punto.",
             'anio_publicacion' => ['required', 'integer', 'min:1000', 'max:' . date('Y')],
             'stock'            => ['required', 'integer', 'min:0'],
             'precio'           => ['required', 'numeric', 'min:0'],

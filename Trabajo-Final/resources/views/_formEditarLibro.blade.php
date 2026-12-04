@@ -21,7 +21,7 @@
                 <div class="form-group">
                     <label for="editar_nombre"><i class="fa-solid fa-book"></i> Nombre del libro</label>
                     <input type="text" class="form-control" data-field="nombre" id="editar_nombre" name="nombre" maxlength="255" value="{{ old('nombre') }}" required>
-                    <small id="editar_nombre-help" class="form-text text-muted" aria-live="polite"> Debe empezar con letras, números, signos de exclamación o interrogación.</small>
+                    <small id="editar_nombre-help" class="form-text text-muted" aria-live="polite"> Debe empezar con una letra, un número, un signo de exclamación, uno de interrogación o un punto.</small>
                     @include('_campoError', ['campo' => 'nombre', 'bag' => 'editarLibro'])
                 </div>
 

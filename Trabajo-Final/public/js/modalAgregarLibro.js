@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
     const EXTENSIONES = /\.(jpe?g|png|webp)$/i;
     const MAX_MB = 5;
-    const NO_PERMITIDOS = /[^\p{L}\p{N}\s'’.,:;!?¡¿-]/gu;
+    const NO_PERMITIDOS = /[^\p{L}\p{N}\s'’.,:;!?¡¿+#\/&()-]/gu;
 
     const timers = {};
 
@@ -40,12 +40,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     nombre.addEventListener('input', () => {
         let limpio = nombre.value.replace(NO_PERMITIDOS, '');
-        let mensaje = "El nombre solo admite letras, números, espacios y los signos ' . , : ; ! ? ¡ ¿ -.";
+        let mensaje = "El nombre solo admite letras, números, espacios y los signos ' . , : ; ! ? ¡ ¿ - + # / & ( ).";
 
-        const sinInicio = limpio.replace(/^[\s'’.,:;!?-]+/, '');
+        const sinInicio = limpio.replace(/^[\s'’,:;!?+#\/&()-]+/, '');
         if (sinInicio !== limpio) {
             limpio = sinInicio;
-            mensaje = 'El nombre debe empezar con una letra, un número, ¡ o ¿.';
+            mensaje = 'El nombre debe empezar con una letra, un número, ¡, ¿ o un punto.';
         }
 
         if (limpio === nombre.value) return;
