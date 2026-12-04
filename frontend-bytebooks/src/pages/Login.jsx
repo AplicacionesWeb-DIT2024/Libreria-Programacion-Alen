@@ -9,7 +9,7 @@ import { useConexion } from '../hooks/useConexion';
 
 
 export const Login = () => {
-	const { login } = useAuth();
+	const { login, sesionVencida } = useAuth();
 	const enLinea = useConexion();
 	const mostrarToast = useToast();
 	const navigate = useNavigate();
@@ -70,6 +70,12 @@ export const Login = () => {
 					</div>
 				)}
 
+				{sesionVencida && !errorGeneral && (
+					<div className='auth-alert' role='alert'>
+						<Icon name='alert' size={20} /> Su sesión expiró. Inicie sesión de nuevo.
+					</div>
+				)}
+
 				{errorGeneral && (
 					<div className='auth-alert' role='alert'>
 						<Icon name='alert' size={20} /> {errorGeneral}
@@ -108,7 +114,7 @@ export const Login = () => {
 				</form>
 
 				<p className='auth-switch'>
-					¿No tiene cuenta? <Link to='/registro' state={location.state}>Registrese aquí</Link>
+					¿No tiene cuenta? <Link to='/registro' state={location.state}>Regístrese aquí</Link>
 				</p>
 			</div>
 		</main>

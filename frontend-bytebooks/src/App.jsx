@@ -16,6 +16,7 @@ import { Notificaciones } from './pages/Notificaciones';
 import { VerificarEmail } from './pages/VerificarEmail';
 import { Contacto } from './pages/Contacto';
 import { OlvidePassword } from './pages/OlvidePassword';
+import { SesionVencida } from './components/SesionVencida';
 
 
 const SoloInvitados = ({ children }) => {
@@ -96,6 +97,7 @@ function App() {
 		<>
 			<ScrollArriba />
 			<Header carrito={carrito} />
+			<SesionVencida />
 			<AvisoPago carrito={carrito} />
 
 			<Routes>

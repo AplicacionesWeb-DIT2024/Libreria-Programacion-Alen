@@ -40,6 +40,10 @@ const request = async (ruta, { method = 'GET', body, token, signal } = {}) => {
 	const data = await res.json().catch(() => null);
 
 	if (!res.ok) {
+		if (res.status === 401 && token && ruta !== RUTAS.logout) {
+			window.dispatchEvent(new Event('sesion-vencida'));
+			throw new ApiError(401, 'Su sesión expiró. Inicie sesión de nuevo.', {}, data ?? {});
+		}
 		const mensaje =
 			data?.error ??
 			data?.message ??
