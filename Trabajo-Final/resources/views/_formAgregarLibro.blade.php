@@ -19,7 +19,7 @@
                 <div class="form-group">
                     <label for="nombre"><i class="fa-solid fa-book"></i> Nombre del libro</label>
                     <input type="text" class="form-control" id="nombre" name="nombre" maxlength="255" value="{{ old('nombre') }}" required>
-                    <small id="nombre-help" class="form-text text-muted" aria-live="polite"> Debe empezar con letras, números, signos de exclamación o interrogación.</small>
+                    <small id="nombre-help" class="form-text text-muted" aria-live="polite">  Debe empezar con una letra, un número, un signo de exclamación, un signo de interrogación o un punto.</small>
                     @include('_campoError', ['campo' => 'nombre'])
                 </div>
 

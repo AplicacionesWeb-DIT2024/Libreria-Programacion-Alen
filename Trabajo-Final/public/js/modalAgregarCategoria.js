@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!form || !input || !modalEl || !boton) return;
 
-    const CARACTERES_NO_PERMITIDOS = /[^\p{L}\p{N}\s'’-]/gu;
+    const CARACTERES_NO_PERMITIDOS = /[^\p{L}\p{N}\s'’.+#\/-]/gu;
 
     let timer;
     const guiaTexto = ayuda.textContent.trim();
@@ -58,13 +58,13 @@ document.addEventListener('DOMContentLoaded', function () {
     function filtrarConAviso() {
         input.addEventListener('input', () => {
             let limpio = input.value.replace(CARACTERES_NO_PERMITIDOS, '');
-            let mensaje = 'El nombre solo admite letras, números, espacios, apóstrofes y guiones.';
+            let mensaje = "El nombre solo admite letras, números, espacios y los signos ' - . + # /";
 
-            const sinSimbolosInicio = limpio.replace(/^[\s'’-]+/, '');
+            const sinSimbolosInicio = limpio.replace(/^[\s'’+#\/-]+/, '');
             const inicioInvalido = sinSimbolosInicio !== limpio;
             if (inicioInvalido) {
                 limpio = sinSimbolosInicio;
-                mensaje = 'El nombre debe empezar con una letra o un número.';
+                mensaje = 'El nombre debe empezar con una letra, un número o un punto.';
             }
 
             if (limpio === input.value) return;

@@ -71,5 +71,15 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
+        $this->call([
+            CategoriaSeeder::class,
+            EditorialSeeder::class,
+            AutorSeeder::class,
+            LibroSeeder::class,
+            ClienteSeeder::class,
+            PedidoSeeder::class
+        ]);
+
+
     }
 }
