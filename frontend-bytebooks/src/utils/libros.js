@@ -97,7 +97,7 @@ export const filtrarLibros = (libros, busqueda, filtros) => {
 		if (filtros.idioma && idiomaDe(l) !== filtros.idioma) return false;
 		if (l.precio < min || l.precio > max) return false;
 		if (!q) return true;
-		const texto = sinTildes([l.nombre, l.autor, l.editorial, l.categoria, l.subcategoria,idiomaDe(l),l.descripcion, l.anio,l.edicion && `${l.edicion}ª edición`, l.edicion && `${l.edicion}a edicion`].filter(Boolean).join(' '));
+		const texto = sinTildes([l.nombre, l.autor, l.editorial, l.categoria, l.subcategoria,idiomaDe(l), l.anio,l.edicion && `${l.edicion}ª edición`, l.edicion && `${l.edicion}a edicion`].filter(Boolean).join(' '));
 		return q.split(/\s+/).every((palabra) => texto.includes(palabra));
 	});
 };
