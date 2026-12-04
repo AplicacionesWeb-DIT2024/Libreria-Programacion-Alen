@@ -1,4 +1,4 @@
-const REGEX = {
+export const REGEX = {
 	nombre: /^\p{L}[\p{L}\s'’-]*$/u,
 	username: /^[A-Za-z0-9._-]+$/,
 	email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,

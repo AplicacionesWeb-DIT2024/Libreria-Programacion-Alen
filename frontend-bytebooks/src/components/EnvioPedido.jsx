@@ -3,7 +3,7 @@ import { Campo, ariaCampo } from './Campo';
 import { Icon } from './Icon';
 import { SelectorLocalidad } from './SelectorLocalidad';
 import { useLocalidades, useProvincias } from '../hooks/useUbicaciones';
-import { AYUDAS, filtrarCampo } from '../utils/validaciones';
+import { AYUDAS, REGEX, filtrarCampo } from '../utils/validaciones';
 import './EnvioPedido.css';
 
 export const DOMICILIO_VACIO = {
@@ -36,17 +36,17 @@ export const validarDomicilio = (d) => {
 	const errores = {};
 	if (!d.domicilio_calle) errores.domicilio_calle = 'Ingrese la calle.';
 	else if (d.domicilio_calle.length > 255) errores.domicilio_calle = 'La calle no puede superar los 255 caracteres.';
-	else if (!/^[\p{L}\d][\p{L}\d\s.-]*$/u.test(d.domicilio_calle))
-		errores.domicilio_calle = 'La calle solo puede tener letras, números, espacios, puntos y guiones.';
+	else if (!REGEX.calle.test(d.domicilio_calle))
+		errores.domicilio_calle = 'La calle solo puede tener letras, números, espacios, puntos, guiones y apóstrofes.';
 
 	if (!d.domicilio_numero) errores.domicilio_numero = 'Ingrese el número.';
-	else if (!/^(\d{1,6}|S\/N)$/.test(d.domicilio_numero))
+	else if (!REGEX.numero.test(d.domicilio_numero))
 		errores.domicilio_numero = 'Use solo números (hasta 6), o S/N si no tiene número.';
 
 	if (!d.provincia_id) errores.domicilio_provincia = 'Elija la provincia.';
 	else if (!d.localidad_id) errores.domicilio_localidad = 'Elija la localidad de la lista.';
 
-	if (!/^\d{4}$/.test(d.domicilio_codigo_postal)) errores.domicilio_codigo_postal = 'El código postal debe tener 4 números.';
+	if (!REGEX.codigoPostal.test(d.domicilio_codigo_postal)) errores.domicilio_codigo_postal = 'El código postal debe tener 4 números.';
 
 	return errores;
 };
@@ -64,6 +64,7 @@ const DURACION_AVISO = 4000;
 const AYUDA = {
 	domicilio_calle: AYUDAS.domicilio_calle,
 	domicilio_numero: AYUDAS.domicilio_numero,
+	domicilio_provincia: AYUDAS.provincia_id,
 	domicilio_localidad: AYUDAS.localidad_id,
 	domicilio_codigo_postal: AYUDAS.domicilio_codigo_postal,
 };
@@ -179,10 +180,10 @@ export const EnvioPedido = ({ cliente, tipo, onTipo, otro, onCambiarOtro, errore
 						<input {...props('domicilio_numero')} type='text' maxLength={6} placeholder='1234 o S/N' />
 					</Campo>
 
-					<Campo id={idProvincia} label='Provincia' error={errores.domicilio_provincia}>
+					<Campo id={idProvincia} label='Provincia' error={errores.domicilio_provincia} ayuda={AYUDA.domicilio_provincia}>
 						<div className='select-wrap'>
 							<select
-								{...ariaCampo(idProvincia, errores.domicilio_provincia)}
+								{...ariaCampo(idProvincia, errores.domicilio_provincia, AYUDA.domicilio_provincia)}
 								value={otro.provincia_id}
 								onChange={elegirProvincia}
 								autoComplete='shipping address-level1'
