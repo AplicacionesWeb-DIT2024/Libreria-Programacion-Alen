@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { loginApi, logoutApi, registroApi } from '../services/api';
 import { quitarPushDeEsteDispositivo } from '../utils/Push';
 import { borrarCachePrivada } from '../utils/cache';
@@ -38,11 +38,28 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const AuthProvider = ({ children }) => {
 	const [sesion, setSesion] = useState(leerSesion);
+	const [sesionVencida, setSesionVencida] = useState(false);
+	const sesionRef = useRef(sesion);
+	sesionRef.current = sesion;
+
+	useEffect(() => {
+		const alVencer = () => {
+			if (!sesionRef.current) return;
+			sesionRef.current = null;
+			guardarSesion(null);
+			setSesion(null);
+			setSesionVencida(true);
+			borrarCachePrivada().catch(() => {});
+		};
+		window.addEventListener('sesion-vencida', alVencer);
+		return () => window.removeEventListener('sesion-vencida', alVencer);
+	}, []);
 
 	const iniciar = (respuesta) => {
 		const nueva = aSesion(respuesta);
 		guardarSesion(nueva);
 		setSesion(nueva);
+		setSesionVencida(false);
 		return nueva.usuario;
 	};
 
@@ -61,6 +78,7 @@ export const AuthProvider = ({ children }) => {
 
 		const logout = async () => {
 			const token = sesion?.token;
+			sesionRef.current = null;
 			const minimo = esperar(600);
 
 			const avisarServidor = token
@@ -84,7 +102,7 @@ export const AuthProvider = ({ children }) => {
 
 	return (
 		<AuthContext.Provider
-			value={{ usuario: sesion?.usuario ?? null, token: sesion?.token ?? null, login, registrar, logout, actualizarUsuario }}
+			value={{ usuario: sesion?.usuario ?? null, token: sesion?.token ?? null, login, registrar, logout, actualizarUsuario, sesionVencida,ocultarAvisoSesion: () => setSesionVencida(false) }}
 		>
 			{children}
 		</AuthContext.Provider>
