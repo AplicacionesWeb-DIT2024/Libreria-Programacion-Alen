@@ -187,7 +187,8 @@
                 <div class="form-group mt-3 mb-3">
                     <label for="editar_precio"><i class="fas fa-dollar-sign"></i> Precio</label>
                     <input type="number" class="form-control" id="editar_precio" data-field="precio" name="precio" min="0" step="0.01" value="{{ old('precio') }}" required>
-                    <small id="editar_precio-help" class="form-text text-muted">Debe ser un número entero con dos decimales.</small>
+                    <small id="editar_precio-help" class="form-text text-muted">Ingrese el precio en pesos, sin puntos de miles. Puede tener hasta dos decimales, por ejemplo: 70000 o 70000,50.</small>
+                    <small id="editar_precio-vista" class="form-text d-block fw-bold text-success" aria-live="polite"></small>
                     @include('_campoError', ['campo' => 'precio', 'bag' => 'editarLibro'])
                 </div>
 

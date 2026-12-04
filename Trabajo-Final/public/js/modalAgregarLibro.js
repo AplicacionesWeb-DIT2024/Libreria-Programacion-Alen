@@ -8,6 +8,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const nombre = form.querySelector('#nombre');
 
+    const precio = form.querySelector('#precio');
+    const vistaPrecio = form.querySelector('#precio-vista');
+    const formatoPeso = new Intl.NumberFormat('es-AR', {
+        style: 'currency', currency: 'ARS', minimumFractionDigits: 2, maximumFractionDigits: 2,
+    });
+
+    function actualizarVistaPrecio() {
+        if (!precio || !vistaPrecio) return;
+        const n = precio.valueAsNumber;
+        vistaPrecio.textContent = Number.isFinite(n) ? `Equivale a: ${formatoPeso.format(n)}` : '';
+    }
+
+    precio?.addEventListener('input', actualizarVistaPrecio);
+
 
     const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
     const EXTENSIONES = /\.(jpe?g|png|webp)$/i;
@@ -79,6 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (n !== original) {
                 el.value = n;
+                actualizarVistaPrecio();
                 avisar(el, original > n
                     ? `El valor máximo permitido es ${el.max}. Se ajustó automáticamente.`
                     : `El valor mínimo permitido es ${el.min}. Se ajustó automáticamente.`);
@@ -188,10 +203,15 @@ document.addEventListener('DOMContentLoaded', function () {
             $(form).find('select').val('').trigger('change');
             campos().forEach(el => { mostrar(el, ''); ocultarVistaPrevia(el); });
         }
-        setTimeout(actualizarBoton, 0);
+        setTimeout(() => {
+            actualizarBoton();
+            actualizarVistaPrecio();
+        }, 0);
     });
 
     actualizarBoton();
+
+    actualizarVistaPrecio();
 
     if (window.REABRIR_MODAL_AGREGAR_LIBRO) {
         const $cat = $(form).find('select[name="categoria"]');
