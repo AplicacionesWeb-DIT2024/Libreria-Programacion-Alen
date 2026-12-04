@@ -101,6 +101,8 @@ export const useCarrito = () => {
 
 				if (delInvitado.length) guardar(CLAVE_INVITADO, delInvitado);
 
+				if (err.status === 401) return;
+
 				if (!activo) return;
 				setEstado((e) => (e.clave === clave ? { ...e, cargando: false } : e));
 				mostrarToast('No pudimos cargar su carrito. Intente recargar la página.', { tipo: 'error' });
@@ -138,6 +140,7 @@ export const useCarrito = () => {
 		cola.current = cola.current
 			.then(tarea)
 			.catch(async (err) => {
+				if (err.status === 401) return;
 				mostrarToast(err.message ?? 'No se pudo actualizar el carrito.', { tipo: 'error' });
 
 				try {

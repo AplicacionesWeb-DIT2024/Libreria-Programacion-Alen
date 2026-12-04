@@ -29,7 +29,7 @@ export const DeseadosProvider = ({ children }) => {
 				}
 				yaCargo.current = true;
 			} catch (err) {
-				if (err.name !== 'AbortError' && !yaCargo.current) {
+				if (err.name !== 'AbortError' && err.status !== 401 && !yaCargo.current) {
 					mostrarToast('No pudimos cargar su lista de deseados.', { tipo: 'error' });
 				}
 			} finally {
@@ -96,7 +96,9 @@ export const DeseadosProvider = ({ children }) => {
 			setItems((prev) =>
 				estaba ? [libro, ...prev.filter((i) => i.id !== libro.id)] : prev.filter((i) => i.id !== libro.id),
 			);
-			mostrarToast(err.message ?? 'No se pudo actualizar la lista de deseados.', { tipo: 'error' });
+			if (err.status !== 401) {
+				mostrarToast(err.message ?? 'No se pudo actualizar la lista de deseados.', { tipo: 'error' });
+			}
 		} finally {
 			enCurso.current.delete(libro.id);
 		}
